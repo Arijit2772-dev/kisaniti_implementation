@@ -10,6 +10,8 @@ SHA="$(git rev-parse HEAD)"
 export KN_DIR="$T" COMPOSE_PROJECT_NAME=kn-prodtest KN_PULL=0 KN_REGISTRY=kn-local KN_CRON=0
 export KN_DOMAIN=localhost KN_APP_HOST=app.localhost KN_MQTT_HOST=mqtt.localhost
 export KN_INGEST_CA=/run/kn/tls/local-root.crt   # the worker trusts Caddy's local CA here; public roots on the server
+# WhatsApp webhook (BUG-013): fictional test values, so a signed webhook can be sent through Caddy and the website
+export KN_WA_VERIFY_TOKEN=prod-check-verify-token KN_WA_APP_SECRET=prod-check-app-secret
 fail() { echo "FAIL: $*" >&2; exit 1; }
 pass() { echo "PASS: $*"; }
 dc() { (cd "$T" && docker compose "$@"); }
@@ -87,6 +89,18 @@ $C -b "$T/jar" https://app.localhost/en/models > "$T/models.html" || fail "forec
 [ "$(grep -o 'data-status="NOT_PROMOTED"' "$T/models.html" | wc -l | tr -d ' ')" = 42 ] || fail "the models page does not list 42 not-promoted models"
 grep -q "Naive (last price)" "$T/models.html" || fail "the models page does not name the model in use"
 pass "forecast models page over HTTPS: 42 comparisons, none promoted, naive in use"
+
+# BUG-013: Meta's webhook reaches the API through Caddy and the website's proxy; its signature header must survive
+WH=https://app.localhost/api/v1/webhooks/whatsapp
+[ "$($C "$WH?hub.mode=subscribe&hub.verify_token=prod-check-verify-token&hub.challenge=4711")" = 4711 ] \
+  || fail "webhook verification through the website"
+BODY='{"object":"whatsapp_business_account","entry":[]}'
+SIG="sha256=$(printf '%s' "$BODY" | openssl dgst -sha256 -hmac prod-check-app-secret | sed 's/^.*= *//')"
+CODE="$(curl -sS --cacert "$T/root.crt" -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -H "X-Hub-Signature-256: $SIG" -d "$BODY" "$WH")"
+[ "$CODE" = 200 ] || fail "a correctly signed webhook through the website got HTTP $CODE, not 200 (signature header lost?)"
+CODE="$(curl -sS --cacert "$T/root.crt" -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -H 'X-Hub-Signature-256: sha256=00' -d "$BODY" "$WH")"
+[ "$CODE" = 401 ] || fail "a wrongly signed webhook got HTTP $CODE, not 401"
+pass "WhatsApp webhook through Caddy and the website: verification answers the challenge, a signed post is accepted, a bad signature is refused"
 
 # P3-2 storage broker: TLS with the certificate Caddy obtained for mqtt.<domain>, server-only users, the worker stores
 [ "$(stat -c %a "$T/broker" 2>/dev/null || stat -f %Lp "$T/broker")" = 700 ] || fail "the broker folder is not private"

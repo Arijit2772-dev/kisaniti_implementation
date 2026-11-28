@@ -5,7 +5,16 @@ import { randomUUID } from "node:crypto";
 import type { NextRequest } from "next/server";
 
 const API_URL = process.env.KISANITI_API_URL ?? "http://localhost:8000";
-const FORWARD_REQUEST = ["cookie", "content-type", "x-csrf-token", "origin", "accept-language", "idempotency-key"];
+// x-hub-signature-256: Meta signs each WhatsApp webhook over the raw body; the API checks it (BUG-013: it was dropped)
+const FORWARD_REQUEST = [
+  "cookie",
+  "content-type",
+  "x-csrf-token",
+  "origin",
+  "accept-language",
+  "idempotency-key",
+  "x-hub-signature-256",
+];
 const SKIP_RESPONSE = new Set(["content-encoding", "content-length", "transfer-encoding", "connection", "set-cookie"]);
 
 async function forward(request: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
