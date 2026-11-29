@@ -15,17 +15,19 @@ import hmac
 import json
 import logging
 import os
+import urllib.parse
 from collections import Counter
 from datetime import UTC, datetime
 from typing import Any
 
-from fastapi import APIRouter, FastAPI, Request
+from fastapi import APIRouter, FastAPI, Request, Response
 from fastapi.responses import JSONResponse, PlainTextResponse
 from kisaniti_core.ids import new_local_id
 from sqlalchemy import text
 
 from ..access.deps import engine
 from ..access.service import auth_conn
+from . import twilio
 from .status import PROVIDER, effective
 
 router = APIRouter(prefix="/api/v1/webhooks")
@@ -174,6 +176,68 @@ def _reply(conn: Any, msg: dict[str, Any], request_id: str) -> str:
         },
     ).first()
     return "REPLY_RECORDED" if row is not None else "REPLY_DUPLICATE"
+
+
+# ---- amendment A2.3: the same events and replies, from the Twilio Sandbox ----
+TWIML_EMPTY = '<?xml version="1.0" encoding="UTF-8"?><Response></Response>'
+TWILIO_STATUS = {"sent": "sent", "delivered": "delivered", "read": "read", "failed": "failed", "undelivered": "failed"}
+TWILIO_INTERIM = {"queued", "accepted", "sending", "scheduled"}
+
+
+@router.post("/twilio", response_model=None)
+async def receive_twilio(request: Request) -> Response:
+    s = twilio.settings()
+    if s is None:
+        return _unavailable()
+    raw = await request.body()
+    try:
+        pairs = urllib.parse.parse_qsl(raw.decode(), keep_blank_values=True, strict_parsing=bool(raw))
+    except (UnicodeDecodeError, ValueError):
+        pairs = None
+    params = dict(pairs) if pairs is not None else {}
+    want = twilio.signature(s.auth_token, s.webhook_url, params)
+    if (
+        pairs is None
+        or len(params) != len(pairs)
+        or not hmac.compare_digest(request.headers.get("x-twilio-signature", ""), want)
+    ):
+        log.warning("twilio webhook signature refused", extra={"request_id": request.state.request_id})
+        return JSONResponse({"code": "UNAUTHENTICATED", "detail": "bad or missing signature"}, 401)
+    rid = request.state.request_id
+    outcome: str
+    with auth_conn(engine()) as conn:
+        if "MessageStatus" in params:
+            st = params.get("MessageStatus", "")
+            if st in TWILIO_INTERIM:
+                outcome = "INTERIM_IGNORED"
+            elif st not in TWILIO_STATUS:
+                outcome = "UNRECOGNISED_STATUS"
+            else:
+                code = params.get("ErrorCode", "")
+                errors = [{"code": int(code)}] if code.isdigit() else []
+                event = {
+                    "id": params.get("MessageSid", ""),
+                    "status": TWILIO_STATUS[st],
+                    "timestamp": str(int(datetime.now(UTC).timestamp())),
+                    "errors": errors,
+                }
+                outcome = _record(conn, event, hashlib.sha256(raw).hexdigest(), rid)
+        else:
+            sender = params.get("From", "")
+            digits = sender.removeprefix("whatsapp:").lstrip("+")
+            msg: dict[str, Any] = {
+                "from": digits,
+                "id": params.get("MessageSid", ""),
+                "type": "text",
+                "text": {"body": params.get("Body", "")},
+            }
+            if params.get("OriginalRepliedMessageSid"):
+                msg["context"] = {"id": params["OriginalRepliedMessageSid"]}
+            outcome = (
+                _reply(conn, msg, rid) if sender.startswith("whatsapp:+") and digits.isdigit() else "REPLY_UNSUPPORTED"
+            )
+    log.info("twilio webhook processed", extra={"request_id": rid, "outcome": outcome})
+    return Response(TWIML_EMPTY, media_type="text/xml")
 
 
 def install(app: FastAPI) -> None:

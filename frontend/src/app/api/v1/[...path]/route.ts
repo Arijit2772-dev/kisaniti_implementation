@@ -14,6 +14,7 @@ const FORWARD_REQUEST = [
   "accept-language",
   "idempotency-key",
   "x-hub-signature-256",
+  "x-twilio-signature", // amendment A2.3: Twilio signs its webhook the same way
 ];
 const SKIP_RESPONSE = new Set(["content-encoding", "content-length", "transfer-encoding", "connection", "set-cookie"]);
 

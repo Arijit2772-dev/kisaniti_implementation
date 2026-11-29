@@ -102,6 +102,23 @@ CODE="$(curl -sS --cacert "$T/root.crt" -o /dev/null -w '%{http_code}' -H 'Conte
 [ "$CODE" = 401 ] || fail "a wrongly signed webhook got HTTP $CODE, not 401"
 pass "WhatsApp webhook through Caddy and the website: verification answers the challenge, a signed post is accepted, a bad signature is refused"
 
+# Amendment A2: Twilio's signed status callback reaches the API through Caddy and the website's proxy. Twilio is
+# switched on (fictional settings) only for this check and off again, so no other check can send anything to Twilio.
+TWENV="KN_WA_PROVIDER=twilio KN_TWILIO_ACCOUNT_SID=AC00000000000000000000000000000001 KN_TWILIO_AUTH_TOKEN=prod-check-twilio-token KN_TWILIO_FROM=whatsapp:+14155238886 KN_TWILIO_WEBHOOK_URL=https://app.localhost/api/v1/webhooks/twilio"
+(export $TWENV; sh "$T/release.sh" "$SHA") > "$T/twilio_on.out" 2>&1 || { cat "$T/twilio_on.out"; fail "release with the Twilio provider"; }
+TW=https://app.localhost/api/v1/webhooks/twilio
+TWSIG="$(python3 -c 'import base64,hashlib,hmac,sys
+p={"MessageSid":"SM"+"0"*32,"MessageStatus":"delivered"}
+d=sys.argv[1]+"".join(k+p[k] for k in sorted(p))
+print(base64.b64encode(hmac.new(b"prod-check-twilio-token",d.encode(),hashlib.sha1).digest()).decode())' "$TW")"
+TWFORM="MessageSid=SM$(printf '0%.0s' $(seq 1 32))&MessageStatus=delivered"
+OUT="$(curl -sS --cacert "$T/root.crt" -w ' %{http_code}' -H "X-Twilio-Signature: $TWSIG" -d "$TWFORM" "$TW")"
+case "$OUT" in *"<Response>"*" 200") ;; *) fail "a Twilio-signed status through the website did not get TwiML 200: $OUT" ;; esac
+CODE="$(curl -sS --cacert "$T/root.crt" -o /dev/null -w '%{http_code}' -H 'X-Twilio-Signature: AAAA' -d "$TWFORM" "$TW")"
+[ "$CODE" = 401 ] || fail "a wrongly signed Twilio webhook got HTTP $CODE, not 401"
+pass "Twilio webhook through Caddy and the website: a signed status gets an empty TwiML 200, a bad signature 401"
+sh "$T/release.sh" "$SHA" > "$T/twilio_off.out" 2>&1 || { cat "$T/twilio_off.out"; fail "release back without Twilio"; }
+
 # P3-2 storage broker: TLS with the certificate Caddy obtained for mqtt.<domain>, server-only users, the worker stores
 [ "$(stat -c %a "$T/broker" 2>/dev/null || stat -f %Lp "$T/broker")" = 700 ] || fail "the broker folder is not private"
 grep -q '^ingestion:\$7\$' "$T/broker/auth/passwd" || fail "the broker has no ingestion user"

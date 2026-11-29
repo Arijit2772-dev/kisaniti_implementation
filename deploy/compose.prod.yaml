@@ -46,6 +46,12 @@ services:
       KN_WA_TEMPLATES: ${KN_WA_TEMPLATES:-}
       KN_WA_APP_SECRET: ${KN_WA_APP_SECRET:-}
       KN_WA_VERIFY_TOKEN: ${KN_WA_VERIFY_TOKEN:-}
+      # amendment A2 (CHAT-57): the Twilio WhatsApp Sandbox instead of Meta when KN_WA_PROVIDER=twilio
+      KN_WA_PROVIDER: ${KN_WA_PROVIDER:-meta}
+      KN_TWILIO_ACCOUNT_SID: ${KN_TWILIO_ACCOUNT_SID:-}
+      KN_TWILIO_AUTH_TOKEN: ${KN_TWILIO_AUTH_TOKEN:-}
+      KN_TWILIO_FROM: ${KN_TWILIO_FROM:-}
+      KN_TWILIO_WEBHOOK_URL: ${KN_TWILIO_WEBHOOK_URL:-}
     depends_on:
       db:
         condition: service_healthy

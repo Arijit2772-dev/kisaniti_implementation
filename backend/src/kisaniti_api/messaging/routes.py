@@ -23,7 +23,7 @@ from ..access.deps import engine, require, tenant_scope
 from ..access.errors import AccessError
 from ..access.service import Principal, audit, auth_conn
 from ..approval.routes import _lock, _plan, _revisions, _states
-from . import whatsapp
+from . import twilio, whatsapp
 from .builder import ConsentFacts, ContactFacts, LineFacts, MemberFacts, build_instruction, eligibility
 from .channels import CHANNELS, ChannelResult
 from .status import effective
@@ -673,8 +673,10 @@ def instruction_attempts(instruction_id: str, request: Request, p: Read) -> list
 def send(
     instruction_id: str, body: SendBody, request: Request, p: Sender, idempotency_key: IdemKey = None
 ) -> dict[str, Any]:
-    wa = whatsapp.settings() if body.channel == "WHATSAPP" else None
-    if body.channel not in CHANNELS and wa is None:
+    # amendment A2: one provider behind WHATSAPP; with KN_WA_PROVIDER=twilio, Meta is never used (no fallback)
+    tw = twilio.settings() if body.channel == "WHATSAPP" else None
+    wa = whatsapp.settings() if body.channel == "WHATSAPP" and not twilio.active() else None
+    if body.channel not in CHANNELS and wa is None and tw is None:
         raise _invalid(
             "CHANNEL_NOT_AVAILABLE", f"the {body.channel} channel is not available on this server", "/channel"
         )
@@ -747,6 +749,19 @@ def send(
                     raise _conflict(
                         "TEMPLATE_MISMATCH", "the prepared text does not equal its WhatsApp template; it is not sent"
                     )
+            if tw is not None:  # amendment A2.2: the reviewed text itself, as plain text
+                if row.template_review != "REVIEWED":
+                    raise _conflict("TEMPLATE_UNREVIEWED", "this message's text is not reviewed; it is not sent")
+                tpl = get(row.template_id, row.template_version)
+                variant = None if tpl is None else tpl.variants.get(row.language)
+                if (
+                    variant is None
+                    or variant.text_sha256 != row.template_sha256
+                    or not 1 <= len(row.body or "") <= twilio.MAX_BODY
+                ):
+                    raise _conflict(
+                        "TEMPLATE_MISMATCH", "the prepared text no longer matches its reviewed text; it is not sent"
+                    )
             # the same checks as at preparation, now, plus the two that can only change afterwards
             member = _member(conn, p, row.member_id)
             contact = _current_contacts(conn, p, [row.member_id]).get(row.member_id)
@@ -766,6 +781,11 @@ def send(
             if not issues and wa is not None:
                 assert contact is not None and meta is not None and values is not None
                 out = whatsapp.send(wa, to_e164=contact.phone_e164, meta_name=meta[0], meta_lang=meta[1], values=values)
+                result = ChannelResult(out.status, out.provider_message_id, False, None)
+                failure, codes = out.failure, list(out.error_codes)
+            elif not issues and tw is not None:
+                assert contact is not None and row.body is not None
+                out = twilio.send(tw, to_e164=contact.phone_e164, body=row.body)
                 result = ChannelResult(out.status, out.provider_message_id, False, None)
                 failure, codes = out.failure, list(out.error_codes)
             elif not issues:
