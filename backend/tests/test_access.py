@@ -453,6 +453,26 @@ def test_cli_refuses_a_real_fpo(capsys: pytest.CaptureFixture[str]) -> None:
     assert cli.main(["create-fpo", "--name", "Real FPO", "--admin-username", "real.admin"]) == 2
 
 
+def test_operator_reset_lets_a_locked_out_admin_back_in_and_ends_old_sessions(
+    engine: Engine, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """CHAT-59: the only admin of an FPO forgot the password; no admin can reset it, so the operator does."""
+    a = make_fpo("reset")
+    assert a.admin.get("/users").status_code == 200
+    assert cli.main(["reset-password", "--username", a.admin_name]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["user_id"] == a.admin_id and out["username"] == a.admin_name
+    assert a.admin.get("/users").status_code == 401, "the session from before the reset is ended"
+    old = TestClient(app, raise_server_exceptions=False).post(
+        "/api/v1/auth/login", json={"username": a.admin_name, "password": GOOD_PW}
+    )
+    assert old.status_code == 401, "the forgotten password no longer works"
+    first_login_and_set_password(a.admin_name, out["temporary_password"])  # works, and forces a new one
+    assert Session(a.admin_name).get("/users").status_code == 200
+    assert audit_events(engine, subject_user_id=a.admin_id).count("PASSWORD_RESET") == 1
+    assert cli.main(["reset-password", "--username", "nobody.at.all"]) == 2
+
+
 # ---- two FPOs must never see each other --------------------------------------------------------------------------
 def test_each_fpo_lists_only_its_own_users(two: tuple[Fpo, Fpo]) -> None:
     a, b = two

@@ -2,6 +2,7 @@
 
     python -m kisaniti_api.access.cli create-fpo --name "Demo FPO A (fictional)" --admin-username admin.a --synthetic
     python -m kisaniti_api.access.cli create-operator --username platform.ops
+    python -m kisaniti_api.access.cli reset-password --username admin.a
 
 The temporary password is printed once and never stored in clear. Creating a real FPO with real people is refused
 until the privacy contract's controls and a legal review exist (PRIVACY_CONTRACT, college demo rule).
@@ -24,7 +25,7 @@ from ..config import load_settings
 from ..db import get_engine
 from .config import load_access_settings
 from .passwords import generate_temporary_password, hash_password
-from .service import audit
+from .service import audit, revoke_user_sessions
 
 INSERT_USER = (
     "INSERT INTO users (id, fpo_id, username, display_name, role, extra_capabilities, language, active, "
@@ -89,6 +90,29 @@ def create_operator(username: str, display_name: str) -> tuple[str, str]:
     return uid, temp
 
 
+def reset_password(username: str) -> tuple[str, str] | None:
+    """CHAT-59: the operator's way back in for a user no admin can reset (for example the only admin of an FPO).
+    The same effect as an admin's reset: a new temporary password, a change forced at the next sign-in, the event
+    PASSWORD_RESET in the audit log and every session of that user ended. None when there is no such user."""
+    s = load_access_settings()
+    eng = get_engine(load_settings().database_url)
+    temp = generate_temporary_password()
+    with eng.begin() as conn:
+        row = conn.execute(text("SELECT id, fpo_id FROM users WHERE username = :u"), {"u": username}).first()
+        if row is None:
+            return None
+        conn.execute(
+            text(
+                "UPDATE users SET password_hash = :h, must_change_password = true, password_changed_at = now() "
+                "WHERE id = :i"
+            ),
+            {"h": hash_password(temp, s.scrypt_n), "i": row.id},
+        )
+        audit(conn, f"cli-{secrets.token_hex(6)}", "PASSWORD_RESET", fpo_id=row.fpo_id, subject=row.id)
+        revoke_user_sessions(conn, row.id)
+    return row.id, temp
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="kisaniti_api.access.cli")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -102,7 +126,16 @@ def main(argv: list[str] | None = None) -> int:
     o = sub.add_parser("create-operator")
     o.add_argument("--username", required=True)
     o.add_argument("--display-name", default="Platform operator")
+    r = sub.add_parser("reset-password")
+    r.add_argument("--username", required=True)
     a = ap.parse_args(argv)
+    if a.cmd == "reset-password":
+        done = reset_password(a.username)
+        if done is None:
+            print(f"refused: no user named {a.username!r}", file=sys.stderr)
+            return 2
+        print(json.dumps({"user_id": done[0], "username": a.username, "temporary_password": done[1]}))
+        return 0
     if a.cmd == "create-fpo":
         if not a.synthetic:
             print(
