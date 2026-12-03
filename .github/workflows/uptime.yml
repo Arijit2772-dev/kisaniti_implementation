@@ -1,0 +1,31 @@
+# Uptime check for the public KisanNiti site (CHAT-59). Runs from GitHub, outside the server, every 30 minutes.
+# A failing run makes GitHub e-mail the repository owner; no paid service and nothing new on the server.
+# Checks: the website over HTTPS, the API's readiness through the website, and the storage broker's public TLS
+# certificate (valid for the broker's name, and for at least 14 more days so a failed renewal is noticed in time).
+name: uptime
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Website answers over HTTPS
+        run: |
+          curl -fsS --max-time 20 https://app.kisaniti.in/en/status | grep -q "System status"
+      - name: API answers through the website with its build
+        run: |
+          curl -fsS --max-time 20 https://app.kisaniti.in/api/v1/meta | python3 -c 'import json,sys; c=json.load(sys.stdin)["build_commit"]; assert len(c)==40, c; print("build", c[:7])'
+      - name: Storage broker certificate is valid for mqtt.kisaniti.in for 14 more days
+        run: |
+          echo | openssl s_client -connect mqtt.kisaniti.in:8883 -servername mqtt.kisaniti.in -verify_return_error \
+            -verify_hostname mqtt.kisaniti.in 2>/dev/null > cert.txt
+          grep -q "Verify return code: 0" cert.txt
+          openssl x509 -in cert.txt -noout -checkend $((14*24*3600))
