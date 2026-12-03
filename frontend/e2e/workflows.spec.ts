@@ -82,6 +82,9 @@ test("switch to Punjabi and back, then sign out", async ({ page }) => {
 test("the new password works for the next sign-in", async ({ page }) => {
   const username = await firstSignIn(page, "again");
   await page.getByRole("button", { name: t.shell.signOut }).click();
+  // BUG-010: signing out navigates to the sign-in page by itself; wait for it, or signIn's own page.goto collides
+  // with it ("navigation interrupted by another navigation" / ERR_ABORTED at either viewport)
+  await expect(page).toHaveURL(/\/en\/sign-in$/);
   await signIn(page, username, NEW_PASSWORD);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Welcome");
 });
