@@ -1,5 +1,7 @@
 # Implementation status
 
+4 December 2026 interface wording: English and Punjabi use a read-only visitor sign-in and plain example-data labels. See the [interface wording report](docs/reports/2026-12-04_CHAT-60-62_interface_wording.md).
+
 4 December 2026 live verification (CHAT-60/62): the green release `2b1f120` passed CI. The public viewer flow passed live checks for lots, approved plan, prices map and hold-or-sell at 375 px and 1280 px. The server refuses viewer writes and the password change (403 `DEMO_ACCOUNT`), checked live through the API. See the [live acceptance report](docs/reports/2026-12-04_CHAT-60-62_live_acceptance.md).
 
 4 December 2026 branding follow-up: the owner selected the harvest emblem and green palette. The frontend changes and local verification are recorded in the [green branding report](docs/reports/2026-12-04_green_branding.md).

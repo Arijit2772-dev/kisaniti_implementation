@@ -14,7 +14,8 @@ export interface ContactRow {
   consents: Record<string, string>;
 }
 
-const NOTICE = "NOTICE-DEMO-0.1";
+const NOTICE_VERSION = "0.1";
+const NOTICE = `NOTICE-DEMO-${NOTICE_VERSION}`;
 const KINDS = ["WHATSAPP", "ADVICE", "RESEARCH"] as const;
 
 export function ContactsPanel({
@@ -86,7 +87,7 @@ export function ContactsPanel({
             ))}
           </select>
           <span className="muted">
-            {t.notice}: {NOTICE}
+            {t.notice}: {NOTICE_VERSION}
           </span>
         </label>
       )}

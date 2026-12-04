@@ -145,12 +145,15 @@ jobs:
           npx playwright test
       - name: Hardware profile - software node over MQTT and TLS reaches the website; normal stack unchanged
         run: scripts/hw_stack_check.sh
-      - name: Public demo login on the sign-in page only when both settings are set (access/v1 amendment A2, AD-T05)
+      - name: Read-only sign-in is offered only when both settings are set (AD-T05)
         run: |
-          if curl -fsS http://localhost:3000/en/sign-in | grep -q 'demo-username'; then echo "demo box shown without settings"; exit 1; fi
-          KN_DEMO_USERNAME=demo.ci KN_DEMO_PASSWORD=fictional-ci-only docker compose up -d --wait frontend
-          curl -fsS http://localhost:3000/en/sign-in | tee signin.html | grep -q 'fictional-ci-only'
-          grep -q 'Try the public demo' signin.html
+          page=$(curl -fsS http://localhost:3000/en/sign-in)
+          if grep -q 'data-testid="visitor-sign-in"' <<< "$page"; then echo "Visitor sign-in shown without settings"; exit 1; fi
+          KN_DEMO_USERNAME=ci.visitor KN_DEMO_PASSWORD="$(openssl rand -hex 24)" docker compose up -d --wait frontend
+          page=$(curl -fsS http://localhost:3000/en/sign-in)
+          grep -q 'data-testid="visitor-sign-in"' <<< "$page"
+          grep -q 'Explore in read-only mode' <<< "$page"
+          if grep -Eq 'data-testid="demo-(username|password)"|Try the public demo' <<< "$page"; then echo "Old sign-in fields or copy still visible"; exit 1; fi
       - if: failure()
         run: docker compose --profile hardware logs
       - if: always()

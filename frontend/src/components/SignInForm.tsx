@@ -1,32 +1,22 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { api, hardNavigate, problemText } from "@/lib/api-client";
 import type { Principal } from "@/lib/session";
 
 type Text = Record<string, string>;
 
-export function SignInForm({ t, errors }: { t: Text; errors: Text }) {
+type Credentials = { username: string; password: string };
+
+export function SignInForm({ t, errors, visitor }: { t: Text; errors: Text; visitor: Credentials | null }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ text: string; ref: string } | null>(null);
 
-  // the public demo box can fill the form for the visitor (DemoFill)
-  useEffect(() => {
-    const fill = (e: Event) => {
-      const d = (e as CustomEvent<{ username: string; password: string }>).detail;
-      setUsername(d.username);
-      setPassword(d.password);
-    };
-    window.addEventListener("kn-demo-fill", fill);
-    return () => window.removeEventListener("kn-demo-fill", fill);
-  }, []);
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
+  async function signIn(credentials: Credentials) {
     setBusy(true);
     setError(null);
-    const r = await api<Principal>("/auth/login", { method: "POST", body: { username, password } });
+    const r = await api<Principal>("/auth/login", { method: "POST", body: credentials });
     if (r.ok) {
       // the account's saved language wins; a full navigation lets the server pages see the new cookie
       const p = r.data;
@@ -42,6 +32,11 @@ export function SignInForm({ t, errors }: { t: Text; errors: Text }) {
           : problemText(errors, p);
     setError({ text, ref: p.requestId });
     setBusy(false);
+  }
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    void signIn({ username, password });
   }
 
   return (
@@ -68,6 +63,11 @@ export function SignInForm({ t, errors }: { t: Text; errors: Text }) {
       <button type="submit" className="btn" disabled={busy || !username || !password}>
         {busy ? t.submitting : t.submit}
       </button>
+      {visitor && (
+        <button type="button" className="btn secondary" data-testid="visitor-sign-in" disabled={busy} onClick={() => void signIn(visitor)}>
+          {t.visitorAccess}
+        </button>
+      )}
     </form>
   );
 }

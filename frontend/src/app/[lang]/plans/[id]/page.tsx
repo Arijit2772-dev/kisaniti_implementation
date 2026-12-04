@@ -501,7 +501,7 @@ async function PlanContent({ params }: { params: Promise<{ lang: string; id: str
               <ul className="plain muted">
                 {Object.entries(plan.policy_versions).map(([k, v]) => (
                   <li key={k}>
-                    {k}: {v}
+                    {k}: {v.replace(/(^|[_-])DEMO(?=[_-]|$)/gi, "$1SAMPLE")}
                   </li>
                 ))}
                 <li>

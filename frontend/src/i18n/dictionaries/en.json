@@ -4,7 +4,7 @@
     "tagline": "Fair selling plans for Farmer Producer Organizations",
     "build": "Build {commit}",
     "description": "Decision support for FPO post-harvest selling",
-    "demoStrip": "Demonstration site: an example FPO to show how KisanNiti works.",
+    "exampleData": "Example FPO data",
     "taglineShort": "Fair selling plans for FPO farmers"
   },
   "lang": {
@@ -15,7 +15,6 @@
     "checking": "Checking system status…",
     "unreachable": "System status: API unreachable",
     "checkedAt": "Checked (UTC)",
-    "demoBanner": "{mode}: example FPO data",
     "versions": "API {api} · core {core} · contracts {contracts} · build {build}",
     "state": {
       "READY": "Ready",
@@ -60,10 +59,7 @@
     "submitting": "Signing in…",
     "failed": "Wrong username or password.",
     "throttled": "Too many attempts. Try again in {minutes} minutes.",
-    "demoNote": "Demonstration site with an example FPO.",
-    "demoTry": "Try the public demo",
-    "demoLogin": "Look-only account: you can open every page, but nothing you do is saved.",
-    "demoUse": "Use this account"
+    "visitorAccess": "Explore in read-only mode"
   },
   "changePassword": {
     "title": "Change your password",
@@ -110,7 +106,6 @@
     "fpo": "FPO",
     "role": "Role",
     "steps": "Your work, step by step",
-    "demo": "Demonstration: an example FPO, not a real one.",
     "s1": "Add your farmers, with village and language.",
     "s2": "Save each farmer's phone number and their permission for WhatsApp.",
     "s3": "Record each farmer's crop: variety and quantity.",
@@ -502,7 +497,7 @@
       "NO_PRICE_DATA": "No price data has been imported.",
       "INSUFFICIENT_HISTORY": "Not enough price days this season to make an outlook.",
       "PRICE_NOT_POSITIVE": "The forecast price for a mandi would not be positive; check the data.",
-      "SYNTHETIC_INPUT_IN_LIVE": "Demonstration data cannot be used in live mode."
+      "SYNTHETIC_INPUT_IN_LIVE": "Example data cannot be used in live mode."
     },
     "notApproved": "This is a proposal until a manager approves it. Nothing is sold or sent by approving; approval only reserves the stock.",
     "notProposedTitle": "Not proposed",
@@ -519,7 +514,7 @@
       "RANGE_NOT_AVAILABLE": "No price range for {horizons} days ahead: too few past cases.",
       "STORAGE_ALL_UNKNOWN": "No lot has a known storage condition, so storage is not used in this plan.",
       "NOT_ALL_STOCK_ALLOCATED": "{scheduled_kg} of {participating_kg} kg is planned; the rest is left over.",
-      "SYNTHETIC_DEMO_DATA": "Demonstration data: an example FPO.",
+      "SYNTHETIC_DEMO_DATA": "Example FPO data.",
       "PRICE_SAME_ON_ALL_DATES": "The forecast is the same on every date, so dates are not chosen by price."
     },
     "assignments": "What to sell",
@@ -727,7 +722,7 @@
       "PAPER_FORM": "Paper form",
       "DIGITAL_FORM": "Digital form"
     },
-    "notice": "Notice version (demo)",
+    "notice": "Notice version",
     "setPhone": "Save number",
     "newPhone": "Phone number",
     "maskedNote": "Your role sees numbers masked.",

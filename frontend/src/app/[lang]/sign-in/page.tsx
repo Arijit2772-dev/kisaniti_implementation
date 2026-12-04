@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
-import { DemoLogin } from "@/components/DemoLogin";
+import { connection } from "next/server";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { SignInForm } from "@/components/SignInForm";
 import { hasLocale, type Locale } from "@/i18n/config";
@@ -12,6 +12,15 @@ async function AlreadySignedIn({ lang }: { lang: Locale }) {
   const p = await getPrincipal();
   if (p) redirect(p.must_change_password ? `/${lang}/change-password` : `/${lang}`);
   return null;
+}
+
+async function SignInOptions({ lang }: { lang: Locale }) {
+  const d = await getDictionary(lang);
+  // The shared account is enabled through deployment settings.
+  await connection();
+  const username = process.env.KN_DEMO_USERNAME?.trim();
+  const password = process.env.KN_DEMO_PASSWORD?.trim();
+  return <SignInForm t={d.signIn} errors={d.errors} visitor={username && password ? { username, password } : null} />;
 }
 
 export default async function SignInPage({ params }: { params: Promise<{ lang: string }> }) {
@@ -49,9 +58,8 @@ export default async function SignInPage({ params }: { params: Promise<{ lang: s
         <p className="muted">{d.app.tagline}</p>
         <h2>{d.signIn.title}</h2>
         <p className="muted">{d.signIn.intro}</p>
-        <SignInForm t={d.signIn} errors={d.errors} />
         <Suspense fallback={null}>
-          <DemoLogin t={d.signIn} />
+          <SignInOptions lang={lang} />
         </Suspense>
       </main>
     </div>

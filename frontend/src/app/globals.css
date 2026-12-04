@@ -27,7 +27,6 @@
   --wa-dark: #128c4b;
   /* old names, kept so every existing component takes the brand */
   --ok: var(--ink);
-  --demo: var(--warn-100);
   --font: "Archivo", "Noto Sans Gurmukhi", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: light;
 }
@@ -58,9 +57,8 @@ a:hover { color: var(--accent); }
 .issue { color: var(--bad); font-weight: 600; }
 main { max-width: 76rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
 
-/* demo strip and banners */
-.demo-strip { background: #f8e7b7; color: #392d12; font-size: 0.78rem; letter-spacing: 0.04em; padding: 0.3rem 1rem; display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
-.demo-strip b { background: #483614; color: #fff9e9; padding: 0 0.4rem; font-weight: 800; border-radius: 0.25rem; }
+/* Data notice and banners */
+.example-data-notice { background: #f8e7b7; color: #392d12; font-size: 0.78rem; padding: 0.3rem 1rem; }
 .banner { background: var(--warn-100); color: var(--ink); padding: 0.6rem 0.9rem; border-left: 4px solid var(--warn); font-weight: 600; }
 
 /* header and navigation */
