@@ -271,8 +271,10 @@ export function PlanReview({
       )}
 
       {open && canWrite && (
-        <>
-          <h2>{t.editTitle}</h2>
+        <details>
+          <summary>
+            <strong>{t.editTitle}</strong>
+          </summary>
           <p className="muted">{t.editIntro}</p>
           <form onSubmit={saveEdit} className="form" noValidate>
             {choices.map((c) => {
@@ -288,7 +290,7 @@ export function PlanReview({
               {busy ? t.saving : t.save}
             </button>
           </form>
-        </>
+        </details>
       )}
       {open && !canWrite && <p className="muted">{t.noEdit}</p>}
 
