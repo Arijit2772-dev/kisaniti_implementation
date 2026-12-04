@@ -18,6 +18,7 @@ from sqlalchemy import Engine, text
 
 from kisaniti_api.holdsell import routes as hs_routes
 from kisaniti_api.holdsell.rules import AdviceInputs, ParametersUnset, PriceOption, advise
+from kisaniti_api.models.routes import registry
 from tests.test_access import Fpo, access_env, clean_up_access_data, two
 from tests.test_devices import dev_id, register
 from tests.test_org import call
@@ -55,8 +56,9 @@ def test_rule_1_unavailable_comes_first_whatever_the_storage() -> None:
 def test_p0_is_the_best_net_price_exact_and_ties_go_to_the_earliest_horizon() -> None:
     out = advise(AdviceInputs(None, OPTS, R("12.25"), "LOW", NONE_PROMOTED))
     # 3000.00 + 10.00 = 3010.00 at h1 ties with 3005.00 + 5.00 at h7: the earlier horizon wins; minus 12.25
-    assert out["p0"]["inr_per_quintal"] == "2997.75"
-    assert (out["p0"]["mandi_id"], out["p0"]["horizon_days"], out["p0"]["msp_considered"]) == ("mnd_b", 1, False)
+    p0 = out["p0"]
+    assert isinstance(p0, dict) and p0["inr_per_quintal"] == "2997.75"
+    assert (p0["mandi_id"], p0["horizon_days"], p0["msp_considered"]) == ("mnd_b", 1, False)
     assert advise(AdviceInputs(None, tuple(reversed(OPTS)), R("12.25"), "LOW", NONE_PROMOTED)) == out  # HS-T07
 
 
@@ -134,7 +136,7 @@ def test_a_promoted_model_gives_an_explicit_refusal(
 ) -> None:
     a, _ = two
     lot = stock(a, market)
-    reg = json.loads(json.dumps(hs_routes.registry()))
+    reg = json.loads(json.dumps(registry()))
     reg["entries"][0]["models"][0]["status"] = "PROMOTED"  # 1121 at 1 day: not an advice horizon, no effect
     e14 = next(e for e in reg["entries"] if e["variety"] == "1121" and e["horizon_days"] == 14)
     monkeypatch.setattr(hs_routes, "registry", lambda: reg)
