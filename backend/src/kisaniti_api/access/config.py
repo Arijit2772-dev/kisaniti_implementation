@@ -16,6 +16,7 @@ class AccessSettings:
     cookie_secure: bool
     allowed_origins: frozenset[str]
     scrypt_n: int
+    demo_username: str  # access/v1 amendment A2: the public read-only demo account; '' = none
 
 
 def load_access_settings() -> AccessSettings:
@@ -30,4 +31,5 @@ def load_access_settings() -> AccessSettings:
         cookie_secure=os.environ.get("KISANITI_COOKIE_SECURE", "true").lower() != "false",
         allowed_origins=frozenset(origins),
         scrypt_n=int(os.environ.get("KISANITI_SCRYPT_N", str(2**17))),
+        demo_username=os.environ.get("KN_DEMO_USERNAME", "").strip().lower(),
     )

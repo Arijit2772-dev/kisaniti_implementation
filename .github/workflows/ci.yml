@@ -145,6 +145,12 @@ jobs:
           npx playwright test
       - name: Hardware profile - software node over MQTT and TLS reaches the website; normal stack unchanged
         run: scripts/hw_stack_check.sh
+      - name: Public demo login on the sign-in page only when both settings are set (access/v1 amendment A2, AD-T05)
+        run: |
+          if curl -fsS http://localhost:3000/en/sign-in | grep -q 'demo-username'; then echo "demo box shown without settings"; exit 1; fi
+          KN_DEMO_USERNAME=demo.ci KN_DEMO_PASSWORD=fictional-ci-only docker compose up -d --wait frontend
+          curl -fsS http://localhost:3000/en/sign-in | tee signin.html | grep -q 'fictional-ci-only'
+          grep -q 'Try the public demo' signin.html
       - if: failure()
         run: docker compose --profile hardware logs
       - if: always()

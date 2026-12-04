@@ -158,6 +158,11 @@ def change_password(body: ChangePasswordBody, request: Request, p: CurrentPrinci
     s = load_access_settings()
     with auth_conn(engine()) as conn:
         row = conn.execute(text("SELECT username, password_hash FROM users WHERE id = :u"), {"u": p.user_id}).one()
+        if s.demo_username and row.username == s.demo_username and not p.must_change_password:
+            # access/v1 amendment A2: the shared public demo account keeps the password shown on the sign-in page
+            raise AccessError(
+                ErrorCode.FORBIDDEN, "the public demo account's password cannot be changed", "DEMO_ACCOUNT"
+            )
         if not verify_password(body.current_password, row.password_hash):
             raise AccessError(ErrorCode.UNAUTHENTICATED, "the current password is wrong")
         problems = password_problems(body.new_password, row.username)

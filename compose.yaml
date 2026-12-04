@@ -29,6 +29,7 @@ services:
       # set KISANITI_COOKIE_SECURE=true and its own website address in KISANITI_ALLOWED_ORIGINS
       KISANITI_COOKIE_SECURE: ${KISANITI_COOKIE_SECURE:-false}
       KISANITI_ALLOWED_ORIGINS: ${KISANITI_ALLOWED_ORIGINS:-http://localhost:3000}
+      KN_DEMO_USERNAME: ${KN_DEMO_USERNAME:-}   # access/v1 amendment A2: the public read-only demo account
     depends_on:
       db:
         condition: service_healthy
@@ -60,6 +61,8 @@ services:
       context: frontend
     environment:
       KISANITI_API_URL: http://backend:8000
+      KN_DEMO_USERNAME: ${KN_DEMO_USERNAME:-}   # access/v1 amendment A2: sign-in page box when both are set
+      KN_DEMO_PASSWORD: ${KN_DEMO_PASSWORD:-}
     depends_on:
       backend:
         condition: service_healthy

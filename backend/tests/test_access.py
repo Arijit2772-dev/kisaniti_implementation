@@ -416,6 +416,34 @@ def test_change_password_rules_and_effects(two: tuple[Fpo, Fpo]) -> None:
     assert TestClient(app).post("/api/v1/auth/login", json={"username": name, "password": temp}).status_code == 401
 
 
+def test_public_demo_account_keeps_its_password_and_writes_nothing(
+    engine: Engine, two: tuple[Fpo, Fpo], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """access/v1 amendment A2 (AD-T01 to AD-T04): the shared read-only demo account."""
+    a, _ = two
+    uid, name, temp = add_user(a, "VIEWER", signed_in=False)
+    monkeypatch.setenv("KN_DEMO_USERNAME", name.upper())  # matched like sign-in, case-insensitively
+    first_login_and_set_password(name, temp)  # AD-T02: the first forced change is allowed
+    s1, s2 = Session(name), Session(name)
+    with engine.connect() as c:
+        before = c.execute(text("SELECT password_hash FROM users WHERE id = :i"), {"i": uid}).scalar_one()
+    r = s1.post("/auth/change-password", {"current_password": GOOD_PW, "new_password": "visitor changed it 99"})
+    assert r.status_code == 403 and r.json()["issues"][0]["code"] == "DEMO_ACCOUNT"  # AD-T01
+    with engine.connect() as c:
+        after = c.execute(text("SELECT password_hash FROM users WHERE id = :i"), {"i": uid}).scalar_one()
+    assert after == before
+    assert s2.get("/auth/me").status_code == 200  # nobody else was signed out
+    w = s1.post("/members", {"display_name": "Visitor typed this", "preferred_language": "en"})
+    assert w.status_code == 403 and w.json()["issues"][0]["code"] == "CAPABILITY_MISSING"  # AD-T04
+    _, _other, _s = add_user(a, "STAFF")  # AD-T03: other users are not affected by the setting
+    assert (
+        _s.post(
+            "/auth/change-password", {"current_password": GOOD_PW, "new_password": "another good one 77"}
+        ).status_code
+        == 204
+    )
+
+
 # ---- roles ---------------------------------------------------------------------------------------------------------
 def test_roles_grant_only_their_capabilities(two: tuple[Fpo, Fpo]) -> None:
     a, _ = two

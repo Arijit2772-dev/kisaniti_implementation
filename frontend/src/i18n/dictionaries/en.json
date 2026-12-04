@@ -57,7 +57,9 @@
     "submitting": "Signing in…",
     "failed": "Wrong username or password.",
     "throttled": "Too many attempts. Try again in {minutes} minutes.",
-    "demoNote": "This is a demonstration with fictional accounts."
+    "demoNote": "This is a demonstration with fictional accounts.",
+    "demoTry": "Try the public demo",
+    "demoLogin": "Read-only, fictional data: you can look at every page, but nothing you do is saved."
   },
   "changePassword": {
     "title": "Change your password",

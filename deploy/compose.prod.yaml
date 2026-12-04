@@ -52,6 +52,8 @@ services:
       KN_TWILIO_AUTH_TOKEN: ${KN_TWILIO_AUTH_TOKEN:-}
       KN_TWILIO_FROM: ${KN_TWILIO_FROM:-}
       KN_TWILIO_WEBHOOK_URL: ${KN_TWILIO_WEBHOOK_URL:-}
+      # access/v1 amendment A2 (CHAT-60): the public read-only demo account; empty = none
+      KN_DEMO_USERNAME: ${KN_DEMO_USERNAME:-}
     depends_on:
       db:
         condition: service_healthy
@@ -78,6 +80,9 @@ services:
     logging: *logging
     environment:
       KISANITI_API_URL: http://backend:8000
+      # access/v1 amendment A2: shown on the sign-in page only when both are set (read-only, fictional data)
+      KN_DEMO_USERNAME: ${KN_DEMO_USERNAME:-}
+      KN_DEMO_PASSWORD: ${KN_DEMO_PASSWORD:-}
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/en/status').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
       interval: 10s
