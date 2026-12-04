@@ -291,3 +291,16 @@ footer.build { padding: 1rem; font-size: 0.78rem; text-align: center; color: var
 
 fieldset .check { padding: 0.35rem 0; border-bottom: 1px solid var(--hair); }
 fieldset .check:last-child { border-bottom: 0; }
+
+/* Side photos: only where the screen leaves room beside the page; hidden on phones and narrow laptops. */
+.side-photo { display: none; }
+@media (min-width: 80rem) {
+  .shell-body { display: grid; grid-template-columns: minmax(9rem, 1fr) minmax(0, 76rem) minmax(9rem, 1fr); gap: 0; }
+  .shell-body > main { width: 100%; }
+  .side-photo { display: block; position: sticky; top: 1rem; height: calc(100vh - 2rem); margin: 1rem 0.9rem; border-radius: 0.9rem; overflow: hidden; box-shadow: 0 6px 24px #0e332326; }
+  .side-photo img { object-fit: cover; }
+  .side-left img { object-position: 45% 50%; }
+  .side-right img { object-position: 55% 70%; }
+  .side-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, #0e332300 55%, #0e33238c 100%); pointer-events: none; }
+}
+.photo-credit { display: block; margin-top: 0.35rem; font-size: 0.78rem; }

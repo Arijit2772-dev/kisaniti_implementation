@@ -43,7 +43,16 @@ export function Shell({ lang, p, d, limited, children }: { lang: Locale; p: Prin
         </div>
       </header>
       {!limited && <NavLinks lang={lang} items={items} label={d.shell.menu} />}
-      <main>{children}</main>
+      <div className="shell-body">
+        {/* side photos: wide screens only, decorative (credits in the line below the page) */}
+        <aside className="side-photo side-left" aria-hidden="true">
+          <Image src="/brand/farmer-sehri.webp" alt="" fill sizes="16rem" />
+        </aside>
+        <main>{children}</main>
+        <aside className="side-photo side-right" aria-hidden="true">
+          <Image src="/brand/mandi-grain.webp" alt="" fill sizes="16rem" />
+        </aside>
+      </div>
       {!limited && (
         <nav className="shell-more" aria-label={d.shell.more}>
           <Icon name="info" size={16} /> {d.shell.about}:{" "}
@@ -53,6 +62,12 @@ export function Shell({ lang, p, d, limited, children }: { lang: Locale; p: Prin
             </>
           )}
           <a href={`/${lang}/status`}>{d.shell.status}</a>
+          <span className="photo-credit">
+            {d.shell.photoCredit}{" "}
+            <a href="https://commons.wikimedia.org/wiki/File:A_Farmer_at_village_Sehri,Punjab.jpg">Jugraj Singh Sehri</a>,{" "}
+            <a href="https://commons.wikimedia.org/wiki/File:An_Indian_Farmer_in_Grain_Markeet.jpg">Geet Arts</a> ·{" "}
+            <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
+          </span>
         </nav>
       )}
     </div>
