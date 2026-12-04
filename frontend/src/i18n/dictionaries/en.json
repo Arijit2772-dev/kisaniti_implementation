@@ -409,15 +409,15 @@
       "LOW": "Low risk",
       "MEDIUM": "Medium risk",
       "HIGH": "High risk",
-      "UNKNOWN": "Not known"
+      "UNKNOWN": "Collecting readings"
     },
-    "why": "Why it is not known",
+    "why": "What it is waiting for",
     "reasons": {
       "NO_ASSIGNMENT": "The sensor has not been placed yet.",
-      "NOT_IN_GRAIN": "The sensor is not in the grain, so the grain condition cannot be judged.",
-      "SETTLING": "The sensor was only just placed; the first 6 hours are ignored while it settles.",
-      "STALE": "No fresh reading in the last 15 minutes.",
-      "LOW_COVERAGE": "Fewer than three quarters of the expected readings arrived in the last 24 hours."
+      "NOT_IN_GRAIN": "The sensor is in the shed air; place it in the grain to judge the grain condition.",
+      "SETTLING": "Just placed in the grain: the first 6 hours are skipped while it settles.",
+      "STALE": "Waiting for the next reading it can use.",
+      "LOW_COVERAGE": "Building up a full day of readings (three quarters of 24 hours) before judging the risk."
     },
     "humidity": "Humidity (24 h middle value)",
     "temperature": "Temperature (24 h middle value)",
@@ -543,7 +543,7 @@
       "HIGH": "High risk",
       "MEDIUM": "Medium risk",
       "LOW": "Low risk",
-      "UNKNOWN": "Not known"
+      "UNKNOWN": "Collecting readings"
     },
     "reasons": {
       "VARIETY_NOT_MATCHING": "its variety is not the one planned",
@@ -553,10 +553,10 @@
       "ASSESSMENT_OLD": "the last sensor assessment is more than 2 hours old",
       "NO_ASSESSMENT": "no sensor assessment yet",
       "NO_ASSIGNMENT": "the sensor has not been placed",
-      "NOT_IN_GRAIN": "the sensor is not in the grain",
-      "SETTLING": "the sensor is still settling",
-      "STALE": "no fresh sensor reading",
-      "LOW_COVERAGE": "too few sensor readings",
+      "NOT_IN_GRAIN": "the sensor is not in the grain yet",
+      "SETTLING": "the sensor is settling in the grain",
+      "STALE": "waiting for the next sensor reading",
+      "LOW_COVERAGE": "still collecting a day of sensor readings",
       "BASIS_TOO_FEW_DAYS": "too few recent prices"
     },
     "explainTitle": "Why this plan",
