@@ -44,5 +44,6 @@ done
 remote "mkdir -p $DIR/broker && chmod 700 $DIR/broker"
 # shellcheck disable=SC2086
 scp -q -i "$KEY" -o BatchMode=yes "$T/compose.yaml" "$T/Caddyfile" "$T/release.sh" "$T/backup.sh" "$T/restore.sh" $EXTRA "$SERVER:$DIR/"
+remote "chmod +x $DIR/*.sh"  # git show drops the executable bit
 if [ -n "$(ls "$T/broker")" ]; then scp -q -i "$KEY" -o BatchMode=yes "$T"/broker/* "$SERVER:$DIR/broker/"; fi
 remote "cd $DIR && KN_DOMAIN='${KN_DOMAIN:-}' sh release.sh $SHA"
