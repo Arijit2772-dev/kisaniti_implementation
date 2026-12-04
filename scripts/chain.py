@@ -328,8 +328,8 @@ def step_data(r: Run) -> None:
         eq(
             "data",
             h["target_date"],
-            (datetime.fromisoformat(doc["origin_date"]).date() + timedelta(days=h["h"])).isoformat(),
-            "target date",
+            (datetime.fromisoformat(r.today).date() + timedelta(days=h["h"])).isoformat(),
+            "target date = today + h (SALE_DATES_FROM_TODAY_V1), never a past day",
         )
     eligible = [m for m in doc["candidate_mandis"] if m["status"] == "ELIGIBLE"]
     check(
