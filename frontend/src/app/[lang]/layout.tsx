@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LOCALES, hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
-import { Suspense } from "react";
-import { ExampleDataNotice } from "@/components/ExampleDataNotice";
 import "../globals.css";
 
 export function generateStaticParams() {
@@ -38,9 +36,6 @@ export default async function RootLayout({
         />
       </head>
       <body>
-        <Suspense fallback={null}>
-          <ExampleDataNotice text={d.app.exampleData} />
-        </Suspense>
         {children}
         <footer className="build muted" data-build-commit={commit}>
           {d.app.build.replace("{commit}", commit.slice(0, 7))}

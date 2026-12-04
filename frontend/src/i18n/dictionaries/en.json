@@ -4,7 +4,6 @@
     "tagline": "Fair selling plans for Farmer Producer Organizations",
     "build": "Build {commit}",
     "description": "Decision support for FPO post-harvest selling",
-    "exampleData": "Example FPO data",
     "taglineShort": "Fair selling plans for FPO farmers"
   },
   "lang": {

@@ -58,7 +58,6 @@ a:hover { color: var(--accent); }
 main { max-width: 76rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
 
 /* Data notice and banners */
-.example-data-notice { background: #f8e7b7; color: #392d12; font-size: 0.78rem; padding: 0.3rem 1rem; }
 .banner { background: var(--warn-100); color: var(--ink); padding: 0.6rem 0.9rem; border-left: 4px solid var(--warn); font-weight: 600; }
 
 /* header and navigation */
