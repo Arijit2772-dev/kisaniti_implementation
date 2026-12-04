@@ -143,7 +143,7 @@ a.tile.alert:hover { background: var(--accent-600); color: #fff; }
 .form input, .form select, .form textarea, input.input, select.input { max-width: 100%; min-width: 0; min-height: 44px; padding: 0.45rem 0.65rem; font: inherit; border: 1.5px solid var(--rule); border-radius: 0.45rem; background: #fff; color: var(--ink); }
 .form input:hover, .form select:hover { border-color: var(--ink); }
 .form input:focus-visible, .form select:focus-visible { border-color: var(--accent); outline-offset: 0; }
-.form .check { display: flex; gap: 0.5rem; align-items: center; font-weight: 400; min-height: 44px; }
+.form .check, fieldset .check { display: flex; gap: 0.5rem; align-items: center; font-weight: 400; min-height: 44px; }
 .form .check input, input[type="checkbox"] { min-height: 22px; min-width: 22px; accent-color: var(--accent); }
 fieldset { border: 1.5px solid var(--rule); border-radius: 0.45rem; padding: 0.75rem 1rem; background: var(--paper); }
 legend { font-weight: 800; padding: 0 0.35rem; }
@@ -288,3 +288,6 @@ code.temp { font-size: 1.1rem; user-select: all; padding: 0.2rem 0.4rem; border:
 
 /* build identity on every page */
 footer.build { padding: 1rem; font-size: 0.78rem; text-align: center; color: var(--muted); }
+
+fieldset .check { padding: 0.35rem 0; border-bottom: 1px solid var(--hair); }
+fieldset .check:last-child { border-bottom: 0; }
