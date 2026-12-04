@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { HoldSellPanel } from "@/components/HoldSellPanel";
 import { LotsPanel, type CommodityRef, type DeviceRef, type LinkRow, type LocationRow, type LotRow, type MemberRef } from "@/components/LotsPanel";
 import { Protected } from "@/components/Protected";
 import { hasLocale } from "@/i18n/config";
@@ -38,8 +37,8 @@ export default async function LotsPage({ params }: { params: Promise<{ lang: str
                 commodities={commodities ?? []}
                 devices={devices ?? []}
                 initialLinks={links ?? []}
+                holdSell={dict.holdSell}
               />
-              <HoldSellPanel lots={lots ?? []} members={members ?? []} t={dict.holdSell} errors={dict.errors} />
             </>
           );
         }}

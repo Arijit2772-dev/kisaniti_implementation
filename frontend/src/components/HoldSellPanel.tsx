@@ -45,7 +45,8 @@ const fill = (s: string, v: Record<string, string>) => s.replace(/\{(\w+)\}/g, (
 
 /** holdsell/v1 (rules 1-3, CHAT-59): information for the manager; it reserves, sells and sends nothing. */
 export function HoldSellPanel({ lots, members, t, errors }: { lots: LotRow[]; members: MemberRef[]; t: HoldSellText; errors: Text }) {
-  const [lotId, setLotId] = useState(lots[0]?.id ?? "");
+  const [picked, setPicked] = useState("");
+  const lotId = lots.some((l) => l.id === picked) ? picked : (lots[0]?.id ?? "");
   const [transport, setTransport] = useState("");
   const [busy, setBusy] = useState(false);
   const [advice, setAdvice] = useState<Advice | null>(null);
@@ -73,7 +74,7 @@ export function HoldSellPanel({ lots, members, t, errors }: { lots: LotRow[]; me
       <form onSubmit={ask}>
         <label>
           {t.lot}
-          <select value={lotId} onChange={(e) => setLotId(e.target.value)}>
+          <select value={lotId} onChange={(e) => setPicked(e.target.value)}>
             {lots.map((l) => (
               <option key={l.id} value={l.id}>
                 {name(l.member_id)} · {l.source_variety ?? "—"} · {l.balance.available_kg} kg

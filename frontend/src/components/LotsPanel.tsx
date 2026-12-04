@@ -1,5 +1,6 @@
 "use client";
 import { Fragment, useCallback, useRef, useState } from "react";
+import { HoldSellPanel, type HoldSellText } from "@/components/HoldSellPanel";
 import { Flash, flashFrom, type FlashMessage } from "@/components/Flash";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { api, problemText, type ApiProblem } from "@/lib/api-client";
@@ -62,6 +63,7 @@ export function LotsPanel({
   commodities,
   devices,
   initialLinks,
+  holdSell,
 }: {
   csrf: string;
   canWrite: boolean;
@@ -73,6 +75,7 @@ export function LotsPanel({
   commodities: CommodityRef[];
   devices: DeviceRef[];
   initialLinks: LinkRow[];
+  holdSell?: HoldSellText;
 }) {
   const [lots, setLots] = useState(initialLots);
   const [locations, setLocations] = useState(initialLocations);
@@ -422,6 +425,7 @@ export function LotsPanel({
           </form>
         </>
       )}
+      {holdSell && <HoldSellPanel lots={lots} members={members} t={holdSell} errors={errors} />}
     </>
   );
 }
