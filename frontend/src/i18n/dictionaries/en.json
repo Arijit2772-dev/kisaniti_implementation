@@ -53,6 +53,7 @@
   "signIn": {
     "title": "Sign in",
     "intro": "Use the account your FPO administrator gave you.",
+    "photoCredit": "Paddy fields in Batala · Rohitjahnavi",
     "username": "Username",
     "password": "Password",
     "submit": "Sign in",

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { DemoLogin } from "@/components/DemoLogin";
@@ -24,9 +25,7 @@ export default async function SignInPage({ params }: { params: Promise<{ lang: s
       </Suspense>
       <section className="signin-hero">
         <span className="brand">
-          <span className="brand-mark" aria-hidden="true">
-            K
-          </span>
+          <Image className="brand-mark" src="/brand/emblem.png" alt="" width={44} height={44} />
           {d.app.name}
         </span>
         <div>
@@ -37,6 +36,12 @@ export default async function SignInPage({ params }: { params: Promise<{ lang: s
             </p>
           )}
         </div>
+        <small className="photo-credit">
+          <a href="https://commons.wikimedia.org/wiki/File:Paddy_fields_in_Batala,_Gurdaspur,_Punjab.jpg">
+            {d.signIn.photoCredit}
+          </a>{" · "}
+          <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>
+        </small>
       </section>
       <main className="signin-form">
         <LanguageSwitch lang={lang} label={d.lang.label} path="/sign-in" />

@@ -53,10 +53,10 @@ const x = (lon: number) => (lon - LON0) * KX * SCALE;
 const y = (lat: number) => (LAT1 - lat) * SCALE;
 const OUTLINE_PATH = OUTLINE.map(([lo, la], i) => `${i ? "L" : "M"}${x(lo).toFixed(1)},${y(la).toFixed(1)}`).join("") + "Z";
 
-// light to dark red: higher net = darker (and the best one also gets a ring and a word)
+// gold to deep green: higher net = darker (and the best one also gets a ring and a word)
 function shade(t: number) {
-  const a = [255, 196, 184];
-  const b = [174, 24, 0];
+  const a = [193, 145, 62];
+  const b = [24, 80, 51];
   const c = a.map((v, i) => Math.round(v + (b[i] - v) * t));
   return `rgb(${c[0]},${c[1]},${c[2]})`;
 }
@@ -90,7 +90,7 @@ export function PunjabMap({ mandis, values, t }: { mandis: MapMandi[]; values: R
           {placed
             .filter((m) => !values[m.id])
             .map((m) => (
-              <circle key={m.id} cx={x(m.longitude!)} cy={y(m.latitude!)} r={2.5} fill="#bab6b6">
+              <circle key={m.id} cx={x(m.longitude!)} cy={y(m.latitude!)} r={2.5} fill="#8b9a82">
                 <title>{`${m.name}: ${t.noValue}`}</title>
               </circle>
             ))}

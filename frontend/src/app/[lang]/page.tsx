@@ -92,7 +92,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           if (p.capabilities.includes("users.manage")) steps.push(["users", "users", dict.shell.users, h.s8]);
           return (
             <>
-              <div className="page-head">
+              <div className="page-head home-hero">
                 <p className="kicker">
                   <Icon name="home" size={16} /> {p.fpo_name ?? dict.shell.noFpo}
                 </p>

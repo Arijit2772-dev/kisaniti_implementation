@@ -259,15 +259,15 @@ export function LotsPanel({
           </div>
           <p className="legend">
             <span>
-              <i style={{ background: "var(--ink)" }} />
+              <i className="free" />
               {t.available}
             </span>
             <span>
-              <i style={{ background: "var(--warn)" }} />
+              <i className="reserved" />
               {t.reserved}
             </span>
             <span>
-              <i style={{ background: "var(--good)" }} />
+              <i className="sold" />
               {t.sold}
             </span>
           </p>

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
 import { Icon, type IconName } from "@/components/Icon";
 import { NavLinks } from "@/components/NavLinks";
@@ -28,9 +29,7 @@ export function Shell({ lang, p, d, limited, children }: { lang: Locale; p: Prin
       <header className="shell-bar">
         <div className="shell-id">
           <a className="brand" href={`/${lang}`}>
-            <span className="brand-mark" aria-hidden="true">
-              K
-            </span>
+            <Image className="brand-mark" src="/brand/emblem.png" alt="" width={44} height={44} />
             {d.app.name}
           </a>
           <span className="who">

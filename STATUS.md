@@ -1,5 +1,9 @@
 # Implementation status
 
+4 December 2026 branding follow-up: the owner selected the harvest emblem and green palette. The frontend changes and local verification are recorded in the [green branding report](docs/reports/2026-12-04_green_branding.md).
+
+4 December 2026 redesign checkpoint (CHAT-62): commit `a63a91f` passed frontend lint, TypeScript, English/Punjabi translation validation, and the production build. The simpler release `5d1937a` was verified live. See the [redesign release report](docs/reports/2026-12-04_CHAT-62_redesign_release.md) for the evidence and remaining checks.
+
 Updated 24 October 2026. Built so far: shared `core/` (exact values, storage rule, allocation core with oracle and validator), contract schemas, MQTT ingestion, firmware, API/DB/Next.js skeleton with CI (green). No manager screens, forecasting, WhatsApp or approval yet. Overall checklist: `../kisaniti/docs/PROJECT_TRACKER.md`.
 
 | Gate | State | Source |
