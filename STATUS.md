@@ -1,5 +1,7 @@
 # Implementation status
 
+4 December 2026 live verification (CHAT-60/62): the green release `2b1f120` passed CI. The public viewer flow passed live checks for lots, approved plan, prices map and hold-or-sell at 375 px and 1280 px. The server refuses viewer writes and the password change (403 `DEMO_ACCOUNT`), checked live through the API. See the [live acceptance report](docs/reports/2026-12-04_CHAT-60-62_live_acceptance.md).
+
 4 December 2026 branding follow-up: the owner selected the harvest emblem and green palette. The frontend changes and local verification are recorded in the [green branding report](docs/reports/2026-12-04_green_branding.md).
 
 4 December 2026 redesign checkpoint (CHAT-62): commit `a63a91f` passed frontend lint, TypeScript, English/Punjabi translation validation, and the production build. The simpler release `5d1937a` was verified live. See the [redesign release report](docs/reports/2026-12-04_CHAT-62_redesign_release.md) for the evidence and remaining checks.
