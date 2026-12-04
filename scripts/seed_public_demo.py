@@ -80,7 +80,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    ap.add_argument("--api", default="https://app.kisaniti.in")
+    ap.add_argument("--api", default=None, help="default https://app.kisaniti.in, or http://localhost:8000 with --local")
     ap.add_argument("--username", default="demo.visitor")
     ap.add_argument(
         "--password",
@@ -95,6 +95,8 @@ def main() -> int:
     a = ap.parse_args()
     global LOCAL
     LOCAL = a.local
+    if a.api is None:  # --local alone used to sign in to the live site with the local admin
+        a.api = "http://localhost:8000" if LOCAL else "https://app.kisaniti.in"
 
     if (
         not LOCAL

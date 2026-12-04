@@ -55,6 +55,14 @@ export default async function PricesPage({ params }: { params: Promise<{ lang: s
                     </strong>{" "}
                     <span className="muted">({ds.name})</span>
                   </p>
+                  {summary?.newest_observed_on && (
+                    <p>
+                      {t.newest}: <strong>{summary.newest_observed_on}</strong>{" "}
+                      <span className="muted">({format(t.daysAgo, { days: String(summary.days_since_newest ?? 0) })})</span>
+                    </p>
+                  )}
+                  <details>
+                  <summary>{t.details}</summary>
                   {ds.validation_status !== "VALIDATED" && <p role="note">{t.pendingWarning}</p>}
                   <ul className="plain">
                     <li>
@@ -69,14 +77,6 @@ export default async function PricesPage({ params }: { params: Promise<{ lang: s
                     <li>
                       {t.flagged}: <strong>{ds.flagged_rows}</strong>
                     </li>
-                    {summary?.newest_observed_on && (
-                      <li>
-                        {t.newest}: <strong>{summary.newest_observed_on}</strong>{" "}
-                        <span className="muted">
-                          ({format(t.daysAgo, { days: String(summary.days_since_newest ?? 0) })})
-                        </span>
-                      </li>
-                    )}
                   </ul>
                   <div className="table-wrap">
                     <table>
@@ -102,6 +102,7 @@ export default async function PricesPage({ params }: { params: Promise<{ lang: s
                       </tbody>
                     </table>
                   </div>
+                  </details>
                 </section>
               )}
               <PriceBrowser t={t} errors={dict.errors} mandis={mandis ?? []} varieties={varieties} />

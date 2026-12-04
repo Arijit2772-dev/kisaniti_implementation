@@ -107,23 +107,32 @@ export function PriceBrowser({
                 <th>{t.min}</th>
                 <th>{t.max}</th>
                 <th>{t.arrivals}</th>
-                <th>{t.flags}</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((r, i) => (
                 <tr key={`${r.mandi_id}-${r.variety_label}-${r.observed_on}-${i}`}>
-                  <td data-label={t.date}>
-                    {r.observed_on}
-                    {r.date_inferred && <span className="muted"> · {t.dateInferred}</span>}
-                  </td>
+                  <td data-label={t.date}>{r.observed_on}</td>
                   <td data-label={t.mandi}>{names.get(r.mandi_id) ?? r.mandi_id}</td>
                   <td data-label={t.variety}>{r.variety_label}</td>
-                  <td data-label={t.modal}>{cell(r.modal_inr_per_quintal)}</td>
+                  <td data-label={t.modal}>
+                    {cell(r.modal_inr_per_quintal)}
+                    {(r.flags.length > 0 || r.date_inferred) && (
+                      <span
+                        className="muted"
+                        title={t.flagMark.replace(
+                          "{flags}",
+                          [...r.flags.map((x) => flagNames[x] ?? x), ...(r.date_inferred ? [t.dateInferred] : [])].join("; "),
+                        )}
+                      >
+                        {" "}
+                        *
+                      </span>
+                    )}
+                  </td>
                   <td data-label={t.min}>{cell(r.min_inr_per_quintal)}</td>
                   <td data-label={t.max}>{cell(r.max_inr_per_quintal)}</td>
                   <td data-label={t.arrivals}>{cell(r.arrivals_tonnes)}</td>
-                  <td data-label={t.flags}>{r.flags.map((x) => flagNames[x] ?? x).join("; ")}</td>
                 </tr>
               ))}
             </tbody>

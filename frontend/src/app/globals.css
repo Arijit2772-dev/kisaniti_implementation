@@ -49,6 +49,8 @@ button.link { background: none; border: 0; color: var(--ok); text-decoration: un
 .who { font-size: 0.9rem; }
 .shell-nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; padding: 0 1rem; border-bottom: 1px solid var(--muted); }
 .shell-nav a { min-height: 44px; display: inline-flex; align-items: center; color: var(--ok); }
+.shell-more { padding: 1rem; border-top: 1px solid var(--muted); font-size: 0.9rem; }
+.steps li { margin-bottom: 0.75rem; }
 .form { display: grid; gap: 1rem; max-width: 28rem; }
 .form label { display: grid; gap: 0.25rem; font-weight: 600; }
 .form input, .form select { min-height: 44px; padding: 0.4rem 0.6rem; font: inherit; border: 2px solid var(--muted); border-radius: 6px; background: var(--bg); color: var(--ink); }

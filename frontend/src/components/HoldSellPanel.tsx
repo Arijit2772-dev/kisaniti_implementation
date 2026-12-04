@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { api, problemText } from "@/lib/api-client";
 import type { LotRow, MemberRef } from "@/components/LotsPanel";
+import { DEFAULT_TRANSPORT } from "@/components/PlansPanel";
 
 type Text = Record<string, string>;
 export interface HoldSellText {
@@ -9,6 +10,7 @@ export interface HoldSellText {
   intro: string;
   lot: string;
   transport: string;
+  details: string;
   submit: string;
   working: string;
   p0: string;
@@ -47,7 +49,7 @@ const fill = (s: string, v: Record<string, string>) => s.replace(/\{(\w+)\}/g, (
 export function HoldSellPanel({ lots, members, t, errors }: { lots: LotRow[]; members: MemberRef[]; t: HoldSellText; errors: Text }) {
   const [picked, setPicked] = useState("");
   const lotId = lots.some((l) => l.id === picked) ? picked : (lots[0]?.id ?? "");
-  const [transport, setTransport] = useState("");
+  const [transport, setTransport] = useState(DEFAULT_TRANSPORT);
   const [busy, setBusy] = useState(false);
   const [advice, setAdvice] = useState<Advice | null>(null);
   const [problem, setProblem] = useState("");
@@ -71,7 +73,7 @@ export function HoldSellPanel({ lots, members, t, errors }: { lots: LotRow[]; me
     <section className="card" aria-labelledby="hold-sell">
       <h2 id="hold-sell">{t.title}</h2>
       <p className="muted">{t.intro}</p>
-      <form onSubmit={ask}>
+      <form className="form" onSubmit={ask}>
         <label>
           {t.lot}
           <select value={lotId} onChange={(e) => setPicked(e.target.value)}>
@@ -118,12 +120,15 @@ export function HoldSellPanel({ lots, members, t, errors }: { lots: LotRow[]; me
             </p>
           )}
           <p>{fill(t.storage, { category: t.storageCat[advice.storage.category] ?? advice.storage.category })}</p>
-          <ul className="muted">
-            {advice.horizons.map((h) => (
-              <li key={h.h}>{fill(t.horizon, { h: String(h.h), status: t.modelStatus[h.model_status] ?? h.model_status })}</li>
-            ))}
-          </ul>
-          <p className="muted">{t.paramsUnset}</p>
+          <details>
+            <summary>{t.details}</summary>
+            <ul className="muted">
+              {advice.horizons.map((h) => (
+                <li key={h.h}>{fill(t.horizon, { h: String(h.h), status: t.modelStatus[h.model_status] ?? h.model_status })}</li>
+              ))}
+            </ul>
+            <p className="muted">{t.paramsUnset}</p>
+          </details>
           <p className="banner" role="note">
             {t.label}
           </p>

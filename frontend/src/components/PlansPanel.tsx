@@ -5,6 +5,9 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { api, hardNavigate, problemText } from "@/lib/api-client";
 
 type Text = Record<string, string>;
+/** CHAT-62: an assumed usual transport cost, prefilled and editable; not a measured value. */
+export const DEFAULT_TRANSPORT = "35.00";
+
 export interface PlanSummary {
   id: string;
   created_at: string;
@@ -98,7 +101,7 @@ export function PlansPanel({
 
   function toggleMandi(id: string, on: boolean) {
     const next = { ...picked };
-    if (on) next[id] = "0.00";
+    if (on) next[id] = DEFAULT_TRANSPORT;
     else delete next[id];
     setPicked(next);
   }

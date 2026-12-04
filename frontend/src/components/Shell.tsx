@@ -30,21 +30,29 @@ export function Shell({ lang, p, d, limited, children }: { lang: Locale; p: Prin
           {p.capabilities.includes("data.read") && (
             <>
               <a href={`/${lang}/members`}>{d.shell.members}</a>
+              <a href={`/${lang}/contacts`}>{d.shell.contacts}</a>
               <a href={`/${lang}/lots`}>{d.shell.lots}</a>
               <a href={`/${lang}/prices`}>{d.shell.prices}</a>
-              <a href={`/${lang}/models`}>{d.shell.models}</a>
               <a href={`/${lang}/plans`}>{d.shell.plans}</a>
-              <a href={`/${lang}/contacts`}>{d.shell.contacts}</a>
-              <a href={`/${lang}/messages`}>{d.shell.messages}</a>
               <a href={`/${lang}/sales`}>{d.shell.sales}</a>
               <a href={`/${lang}/devices`}>{d.shell.devices}</a>
             </>
           )}
           {p.capabilities.includes("users.manage") && <a href={`/${lang}/users`}>{d.shell.users}</a>}
-          <a href={`/${lang}/status`}>{d.shell.status}</a>
         </nav>
       )}
       <main>{children}</main>
+      {!limited && (
+        <nav className="shell-more muted" aria-label={d.shell.more}>
+          {d.shell.about}:{" "}
+          {p.capabilities.includes("data.read") && (
+            <>
+              <a href={`/${lang}/models`}>{d.shell.models}</a> · <a href={`/${lang}/messages`}>{d.shell.messages}</a> ·{" "}
+            </>
+          )}
+          <a href={`/${lang}/status`}>{d.shell.status}</a>
+        </nav>
+      )}
     </div>
   );
 }

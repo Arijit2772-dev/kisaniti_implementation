@@ -89,31 +89,34 @@
       "VIEWER": "Viewer",
       "PLATFORM_OPERATOR": "Platform operator"
     },
-    "members": "Members",
+    "members": "Farmers",
     "lots": "Lots and stock",
     "prices": "Prices",
     "devices": "Storage sensors",
     "plans": "Plans",
-    "contacts": "Contacts",
+    "contacts": "Phone and permission",
     "messages": "Messages",
     "sales": "Sales",
-    "models": "Forecast models"
+    "models": "Forecast models",
+    "about": "About the data",
+    "more": "More"
   },
   "home": {
     "welcome": "Welcome, {name}",
     "fpo": "FPO",
     "role": "Role",
-    "canDo": "What you can do",
-    "soon": "Prices, storage, plans and messages will appear here as they are built.",
-    "capabilities": {
-      "users.manage": "Manage users of your FPO",
-      "plans.approve": "Approve selling plans",
-      "data.read": "View data",
-      "data.write": "Enter and correct data",
-      "contacts.view_phone": "See farmers' phone numbers",
-      "messages.send": "Send messages to farmers",
-      "platform.admin": "Manage the platform"
-    }
+    "steps": "Your work, step by step",
+    "demo": "Demonstration: every farmer and lot here is fictional.",
+    "s1": "Add your farmers, with village and language.",
+    "s2": "Save each farmer's phone number and their permission for WhatsApp.",
+    "s3": "Record each farmer's crop: variety and quantity.",
+    "s4": "Look at recent mandi prices.",
+    "s5": "Make a selling plan: which lot, which mandi, which day. Check it and approve it.",
+    "s6": "Send each farmer their part: open the approved plan and press “Send to farmers”. WhatsApp opens with the message already written; you press Send.",
+    "s7": "Record what was really sold. The plan page then shows planned against actual.",
+    "s8": "Add the people who work with you.",
+    "counts": "{members} farmers · {lots} lots · {plans} plans waiting for approval",
+    "go": "Open"
   },
   "users": {
     "title": "Users",
@@ -171,7 +174,7 @@
   },
   "lots": {
     "title": "Lots and stock",
-    "intro": "Each lot is one crop owned by one member. The quantities come from a ledger that never rounds and never goes below zero; they cannot be typed in.",
+    "intro": "Each lot is one farmer's crop. The stock changes only when you register or correct a lot, approve a plan or record a sale, so it always adds up exactly.",
     "member": "Member",
     "commodity": "Commodity",
     "variety": "Variety (as reported)",
@@ -237,7 +240,7 @@
     "title": "Hold or sell? (information only)",
     "intro": "Advice for one lot from the hold-or-sell rules. It is information for the manager, not a decision: it reserves, sells and sends nothing.",
     "lot": "Lot",
-    "transport": "Transport cost, ₹ per quintal (one value for every mandi)",
+    "transport": "Transport cost, ₹ per quintal (35.00 is an assumed usual cost; change it if you know yours)",
     "submit": "Get advice",
     "working": "Working…",
     "p0": "Best net price within 7 days: ₹{price} per quintal at {mandi} on {date} (forecast ₹{point} + this mandi's usual difference ₹{basis} − transport ₹{transport}).",
@@ -274,7 +277,8 @@
       "PROMOTED": "model promoted",
       "NOT_PROMOTED": "tested, no model promoted",
       "UNAVAILABLE": "not tested"
-    }
+    },
+    "details": "Details"
   },
   "prices": {
     "title": "Market prices",
@@ -306,7 +310,7 @@
     "to": "To date",
     "show": "Show",
     "date": "Date",
-    "modal": "Modal",
+    "modal": "Most common price",
     "min": "Min",
     "max": "Max",
     "arrivals": "Arrivals (t)",
@@ -338,7 +342,9 @@
       "BLANK_DATE_HAS_OWN_ARRIVALS": "own arrivals figure",
       "ARRIVALS_ROUNDED_3DP": "arrivals rounded to 3 decimals"
     },
-    "crop": "Crop"
+    "crop": "Crop",
+    "details": "About this price data",
+    "flagMark": "* a doubt about this row: {flags}"
   },
   "devices": {
     "title": "Storage sensors",
@@ -450,7 +456,7 @@
     "noOutlook": "No outlook is available for this variety.",
     "mandis": "Mandis to consider",
     "mandiNote": "Only mandis with at least 5 recent price days can be chosen.",
-    "transport": "Transport cost, ₹ per quintal (your own figure, 0.00 if none)",
+    "transport": "Transport cost, ₹ per quintal (35.00 is an assumed usual cost; change it if you know yours)",
     "basis": "usually {basis} ₹ against the all-mandi price ({days} days)",
     "notEligible": "not enough recent prices ({days} days)",
     "horizons": "Days ahead to consider",
@@ -724,7 +730,7 @@
       "CONTACT_CHANGED": "The phone number changed after the message was written."
     },
     "title": "Messages to farmers",
-    "intro": "The approved plan, written for each farmer in their own language. In this version a message is only previewed: it shows the exact text and who it would go to, and nothing is sent to anyone.",
+    "intro": "Message texts and the record of what was prepared for each farmer. To send, open the approved plan and press “Send to farmers”: WhatsApp opens with the message written.",
     "prepare": "Prepare the messages",
     "prepareCancel": "Prepare cancellation messages",
     "cancelIntro": "The reservation was released. Farmers who were told about the plan can be told it is cancelled.",
