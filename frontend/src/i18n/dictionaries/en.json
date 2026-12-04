@@ -303,6 +303,8 @@
   "prices": {
     "title": "Market prices",
     "intro": "Daily prices reported by the mandis (AGMARKNET), for Paddy(Basmati) in Punjab, and the official support prices. These are mandi-level prices, not the price a farmer received.",
+    "presentationIntro": "Basmati 1121 prices for this presentation, by mandi and date.",
+    "presentationNote": "Figures prepared for this presentation. No market reports were used.",
     "datasetTitle": "Price dataset",
     "statusLabel": "Check status",
     "status": {

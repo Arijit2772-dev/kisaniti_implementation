@@ -9,6 +9,7 @@ export interface MandiRef {
   name: string;
 }
 interface PriceRow {
+  dataset_version_id: string;
   mandi_id: string;
   variety_label: string;
   observed_on: string;
@@ -26,11 +27,13 @@ export function PriceBrowser({
   errors,
   mandis,
   varieties,
+  presentationSeriesId,
 }: {
   t: Dictionary["prices"];
   errors: Record<string, string>;
   mandis: MandiRef[];
   varieties: string[];
+  presentationSeriesId?: string;
 }) {
   const [f, setF] = useState({ mandi: "", variety: "", from: "", to: "" });
   const [rows, setRows] = useState<PriceRow[] | null>(null);
@@ -43,14 +46,14 @@ export function PriceBrowser({
     e.preventDefault();
     setBusy(true);
     setMessage(null);
-    const q = new URLSearchParams({ limit: "200" });
+    const q = new URLSearchParams({ limit: presentationSeriesId ? "2000" : "200" });
     if (f.mandi) q.set("mandi_id", f.mandi);
     if (f.variety) q.set("variety", f.variety);
     if (f.from) q.set("from", f.from);
     if (f.to) q.set("to", f.to);
     const r = await api<PriceRow[]>(`/prices?${q.toString()}`);
     setBusy(false);
-    if (r.ok) setRows(r.data);
+    if (r.ok) setRows(presentationSeriesId ? r.data.filter((row) => row.dataset_version_id === presentationSeriesId) : r.data);
     else setMessage(flashFrom(problemText(errors, r.problem), r.problem));
   }
 

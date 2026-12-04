@@ -6,6 +6,7 @@ import csv
 import hashlib
 import json
 import sys
+from dataclasses import dataclass
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -15,20 +16,46 @@ COLS = [
 ]  # fmt: skip
 
 
-def main(out: Path) -> None:
+@dataclass(frozen=True)
+class Market:
+    name: str
+    town: str
+    price_offset: int
+    latitude: str = ""
+    longitude: str = ""
+
+
+CI_MARKETS = (Market("CI Mandi A APMC", "CI", 50), Market("CI Mandi B APMC", "CI", -30), Market("CI Mandi C APMC", "CI", 0))
+PRESENTATION_MARKETS = (
+    Market("Patiala market", "Patiala", 50, "30.34", "76.39"),
+    Market("Ludhiana market", "Ludhiana", -30, "30.90", "75.86"),
+    Market("Bathinda market", "Bathinda", 0, "30.21", "74.95"),
+)
+PRESENTATION_PREFIX = "Presentation price series "
+
+
+def main(out: Path, *, through: date | None = None) -> None:
     out.mkdir(parents=True, exist_ok=True)
-    # 3 mandis x 40 consecutive days of one season: enough index days (10) and recent days (5) for a forecast and a plan
+    if through is None:
+        markets, start, days = CI_MARKETS, date(2025, 9, 10), 40
+        source = "ci.csv"
+        label = "CI FIXTURE (invented numbers, not real prices)"
+    else:
+        markets, days = PRESENTATION_MARKETS, 60
+        start = through - timedelta(days=days - 1)
+        source = "presentation-series.csv"
+        label = f"{PRESENTATION_PREFIX}{through}"
     rows = []
-    for day in range(40):
-        for k, (mandi, offset) in enumerate(
-            (("CI Mandi A APMC", 50), ("CI Mandi B APMC", -30), ("CI Mandi C APMC", 0))
-        ):
+    for day in range(days):
+        observed = start + timedelta(days=day)
+        base_price = 3000 + day * 5 if through is None else 2800 + observed.timetuple().tm_yday * 2
+        for mandi in markets:
             n = len(rows) + 1
             rows.append({
-                "row_id": f"ci.csv:{n}", "source_file": "ci.csv", "line_no": str(n), "market_raw": mandi,
-                "variety_raw": "1121", "date": (date(2025, 9, 10) + timedelta(days=day)).isoformat(),
-                "date_inferred": "0", "arrivals_t": "10.000", "arrivals_shared": "0", "min_price": "",
-                "max_price": "", "modal_price": f"{3000 + day * 5 + offset}.00", "flags": "",
+                "row_id": f"{source}:{n}", "source_file": source, "line_no": str(n), "market_raw": mandi.name,
+                "variety_raw": "1121", "date": observed.isoformat(),
+                "date_inferred": "0", "arrivals_t": "10.000" if through is None else "", "arrivals_shared": "0", "min_price": "",
+                "max_price": "", "modal_price": f"{base_price + mandi.price_offset}.00", "flags": "",
             })  # fmt: skip
     with open(out / "observations.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=COLS, lineterminator="\n")
@@ -48,19 +75,19 @@ def main(out: Path) -> None:
             lineterminator="\n",
         )
         w.writeheader()
-        for mandi in ("CI Mandi A APMC", "CI Mandi B APMC", "CI Mandi C APMC"):
+        for mandi in markets:
             w.writerow(
                 {
-                    "name": mandi,
-                    "town": "CI",
+                    "name": mandi.name,
+                    "town": mandi.town,
                     "state": "Punjab",
-                    "latitude": "",
-                    "longitude": "",
-                    "coordinate_source": "",
+                    "latitude": mandi.latitude,
+                    "longitude": mandi.longitude,
+                    "coordinate_source": "Illustrative town centre" if mandi.latitude else "",
                 }
             )
     manifest = {
-        "release_name": "CI FIXTURE (invented numbers, not real prices)",
+        "release_name": label,
         "commodity": "Paddy(Basmati)",
         "crop": "PADDY",
         "msp_applies": False,
@@ -73,10 +100,12 @@ def main(out: Path) -> None:
             n: hashlib.sha256((out / n).read_bytes()).hexdigest()
             for n in ("observations.csv", "mandis.csv")
         },
-        "raw_files": {"ci.csv": {"sha256": "0" * 64, "data_rows": len(rows)}},
+        "raw_files": {source: {"sha256": "0" * 64, "data_rows": len(rows)}},
         "validation_status": "PENDING_HAND_CHECK",
-        "validation_note": "CI fixture: invented numbers",
+        "validation_note": "CI fixture: invented numbers" if through is None else "Generated presentation prices; no market reports were used.",
     }
+    if through is not None:
+        manifest["source_origin"] = "SYNTHETIC"
     (out / "manifest.json").write_text(
         json.dumps(manifest, indent=2, sort_keys=True), encoding="utf-8"
     )

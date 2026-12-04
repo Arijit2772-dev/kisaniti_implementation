@@ -1,0 +1,21 @@
+# Start through scripts/prepare_presentation.py. Local recording and walkthrough only.
+services:
+  db:
+    environment:
+      POSTGRES_DB: kisaniti_presentation
+    ports: !reset []
+  backend:
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-kisaniti}:${POSTGRES_PASSWORD:-kisaniti-local-only}@db:5432/kisaniti_presentation
+      KISANITI_MODE: DEMO
+      KISANITI_ALLOWED_ORIGINS: http://127.0.0.1:3300
+      KISANITI_COOKIE_SECURE: "false"
+      KN_DEMO_USERNAME: ""
+    ports: !override
+      - "127.0.0.1:8800:8000"
+  frontend:
+    environment:
+      KN_DEMO_USERNAME: ""
+      KN_DEMO_PASSWORD: ""
+    ports: !override
+      - "127.0.0.1:3300:3000"

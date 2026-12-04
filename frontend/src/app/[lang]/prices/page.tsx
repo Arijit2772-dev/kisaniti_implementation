@@ -10,7 +10,7 @@ import { DEFAULT_TRANSPORT, mandiValues, type OutlookSet } from "@/lib/outlook";
 import { serverGet } from "@/lib/session";
 
 interface Summary {
-  dataset: { name: string; rows: number; dated_rows: number; blank_date_rows: number; flagged_rows: number; validation_status: string } | null;
+  dataset: { id: string; name: string; rows: number; dated_rows: number; blank_date_rows: number; flagged_rows: number; validation_status: string } | null;
   newest_observed_on: string | null;
   days_since_newest: number | null;
   by_season_variety: { season: string; variety_label: string; rows: number; first_on: string; last_on: string }[];
@@ -48,6 +48,7 @@ export default async function PricesPage({ params }: { params: Promise<{ lang: s
           const grades: Record<string, string> = t.grades;
           const crops: Record<string, string> = t.crops;
           const ds = summary?.dataset ?? null;
+          const presentationPrices = ds?.name.startsWith("Presentation price series ") ?? false;
           const varieties = [...new Set((summary?.by_season_variety ?? []).map((g) => g.variety_label))];
           return (
             <>
@@ -56,7 +57,7 @@ export default async function PricesPage({ params }: { params: Promise<{ lang: s
                   <Icon name="rupee" size={16} /> Basmati 1121
                 </p>
                 <h1>{t.title}</h1>
-                <p className="muted">{t.intro}</p>
+                <p className="muted">{presentationPrices ? t.presentationIntro : t.intro}</p>
               </div>
               {ranked.length > 0 ? (
                 <p className="answer" data-testid="prices-answer">
@@ -96,7 +97,9 @@ export default async function PricesPage({ params }: { params: Promise<{ lang: s
                   )}
                   <details>
                   <summary>{t.details}</summary>
-                  {ds.validation_status !== "VALIDATED" && <p role="note">{t.pendingWarning}</p>}
+                  {ds.validation_status !== "VALIDATED" && (
+                    <p role="note">{presentationPrices ? t.presentationNote : t.pendingWarning}</p>
+                  )}
                   <ul className="plain">
                     <li>
                       {t.rows}: <strong>{ds.rows}</strong>
@@ -138,7 +141,7 @@ export default async function PricesPage({ params }: { params: Promise<{ lang: s
                   </details>
                 </section>
               )}
-              <PriceBrowser t={t} errors={dict.errors} mandis={mandis ?? []} varieties={varieties} />
+              <PriceBrowser t={t} errors={dict.errors} mandis={mandis ?? []} varieties={varieties} presentationSeriesId={presentationPrices ? ds?.id : undefined} />
               <h2>{t.mspTitle}</h2>
               <p className="muted">{t.perQuintal}</p>
               <div className="table-wrap">
