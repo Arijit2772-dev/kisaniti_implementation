@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { PageHead } from "@/components/PageHead";
 import { DevicesPanel, type DeviceRow } from "@/components/DevicesPanel";
 import { Protected } from "@/components/Protected";
 import { hasLocale } from "@/i18n/config";
@@ -17,8 +18,7 @@ export default async function DevicesPage({ params }: { params: Promise<{ lang: 
           const initial = (await serverGet<DeviceRow[]>("/devices")) ?? [];
           return (
             <>
-              <h1>{dict.devices.title}</h1>
-              <p className="muted">{dict.devices.intro}</p>
+              <PageHead icon="sensor" kicker={dict.shell.devices} title={dict.devices.title} intro={dict.devices.intro} />
               <DevicesPanel
                 csrf={p.csrf_token}
                 canWrite={p.capabilities.includes("data.write")}

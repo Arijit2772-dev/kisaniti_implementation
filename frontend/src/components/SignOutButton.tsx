@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { Icon } from "@/components/Icon";
 import { api, hardNavigate } from "@/lib/api-client";
 
 export function SignOutButton({ lang, csrf, label, errors }: { lang: string; csrf: string; label: string; errors: Record<string, string> }) {
@@ -13,6 +14,7 @@ export function SignOutButton({ lang, csrf, label, errors }: { lang: string; csr
   return (
     <>
       <button type="button" className="btn secondary" onClick={() => void out()}>
+        <Icon name="logout" size={18} />
         {label}
       </button>
       {failed && <span role="alert" className="issue">{errors.network}</span>}

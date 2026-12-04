@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { Icon } from "@/components/Icon";
+import { PageHead } from "@/components/PageHead";
 import { Protected } from "@/components/Protected";
 import { hasLocale } from "@/i18n/config";
 import { format, getDictionary } from "@/i18n/dictionaries";
@@ -44,7 +46,46 @@ export default async function ModelsPage({ params }: { params: Promise<{ lang: s
           const ev = reg.evidence;
           return (
             <>
-              <h1>{t.title}</h1>
+              <PageHead icon="chart" kicker={dict.shell.models} title={t.title} />
+              {(() => {
+                const all = reg.entries.flatMap((e) => e.models).filter((m) => m.model !== "naive");
+                const methods = new Set(all.map((m) => m.model)).size;
+                const better = all.filter((m) => m.status === "PROMOTED").length;
+                const inUse = new Set(reg.entries.map((e) => names[e.in_use] ?? e.in_use));
+                return (
+                  <>
+                    <p className={`answer${better ? " good" : ""}`} data-testid="models-answer">
+                      <Icon name={better ? "check" : "info"} size={24} />
+                      <span>
+                        {better
+                          ? format(t.answerBetter, { n: String(better), total: String(all.length) })
+                          : format(t.answerNone, { methods: String(methods), total: String(all.length) })}
+                        <small>{t.answerWhy}</small>
+                      </span>
+                    </p>
+                    <div className="tiles">
+                      <div className="tile">
+                        <span className="label">{t.tMethods}</span>
+                        <span className="value">{methods}</span>
+                      </div>
+                      <div className="tile">
+                        <span className="label">{t.tTests}</span>
+                        <span className="value">{all.length}</span>
+                      </div>
+                      <div className={`tile${better ? "" : " alert"}`}>
+                        <span className="label">{t.tBetter}</span>
+                        <span className="value">{better}</span>
+                      </div>
+                      <div className="tile">
+                        <span className="label">{t.inUse}</span>
+                        <span className="value" style={{ fontSize: "1.2rem" }}>
+                          {[...inUse].join(", ")}
+                        </span>
+                      </div>
+                    </div>
+                  </>
+                );
+              })()}
               <p className="muted">{t.intro}</p>
               <section className="card">
                 <h2>{t.evidenceTitle}</h2>

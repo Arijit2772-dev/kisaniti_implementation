@@ -3,7 +3,9 @@
     "name": "KisanNiti",
     "tagline": "Fair selling plans for Farmer Producer Organizations",
     "build": "Build {commit}",
-    "description": "Decision support for FPO post-harvest selling"
+    "description": "Decision support for FPO post-harvest selling",
+    "demoStrip": "Demonstration site: an example FPO to show how KisanNiti works.",
+    "taglineShort": "Fair selling plans for FPO farmers"
   },
   "lang": {
     "label": "Language"
@@ -13,7 +15,7 @@
     "checking": "Checking system status…",
     "unreachable": "System status: API unreachable",
     "checkedAt": "Checked (UTC)",
-    "demoBanner": "{mode} — fictional FPO data; not real farmers",
+    "demoBanner": "{mode}: example FPO data",
     "versions": "API {api} · core {core} · contracts {contracts} · build {build}",
     "state": {
       "READY": "Ready",
@@ -57,9 +59,10 @@
     "submitting": "Signing in…",
     "failed": "Wrong username or password.",
     "throttled": "Too many attempts. Try again in {minutes} minutes.",
-    "demoNote": "This is a demonstration with fictional accounts.",
+    "demoNote": "Demonstration site with an example FPO.",
     "demoTry": "Try the public demo",
-    "demoLogin": "Read-only, fictional data: you can look at every page, but nothing you do is saved."
+    "demoLogin": "Look-only account: you can open every page, but nothing you do is saved.",
+    "demoUse": "Use this account"
   },
   "changePassword": {
     "title": "Change your password",
@@ -106,7 +109,7 @@
     "fpo": "FPO",
     "role": "Role",
     "steps": "Your work, step by step",
-    "demo": "Demonstration: every farmer and lot here is fictional.",
+    "demo": "Demonstration: an example FPO, not a real one.",
     "s1": "Add your farmers, with village and language.",
     "s2": "Save each farmer's phone number and their permission for WhatsApp.",
     "s3": "Record each farmer's crop: variety and quantity.",
@@ -116,7 +119,25 @@
     "s7": "Record what was really sold. The plan page then shows planned against actual.",
     "s8": "Add the people who work with you.",
     "counts": "{members} farmers · {lots} lots · {plans} plans waiting for approval",
-    "go": "Open"
+    "go": "Open",
+    "allGood": "Nothing is waiting for you. Make a plan when you want to sell.",
+    "waitingAnswer": "{n} plan(s) waiting for your approval. Open Plans to check and approve.",
+    "startAnswer": "Start here: add your farmers, then register their lots.",
+    "sellAnswer": "{q} quintals are ready to sell. Best mandi after transport: {mandi}, {net} per quintal.",
+    "tWaiting": "Waiting for approval",
+    "tApproved": "{n} approved",
+    "tStock": "Ready to sell",
+    "quintal": "quintal",
+    "tReserved": "{q} quintal reserved by plans",
+    "tFarmers": "Farmers",
+    "tLots": "{n} lots",
+    "tPrices": "Newest price",
+    "daysOld": "{n} days old",
+    "noPrices": "No prices yet",
+    "tSensors": "Sensors reporting",
+    "tSensorsSub": "reading in the last 15 minutes",
+    "bestMandis": "Best mandis for Basmati 1121",
+    "bestMandisNote": "From the newest prices ({date}): expected price at the mandi minus transport of ₹{transport} per quintal."
   },
   "users": {
     "title": "Users",
@@ -234,7 +255,11 @@
     "sensor": "Sensor",
     "noSensor": "No sensor",
     "linkSensor": "Link",
-    "sensorHint": "Link a sensor so the storage condition can be used in plans"
+    "sensorHint": "Link a sensor so the storage condition can be used in plans",
+    "quintal": "quintal",
+    "tFreeSub": "can go into a new plan",
+    "tReservedSub": "held by approved plans",
+    "tSoldSub": "recorded sales"
   },
   "holdSell": {
     "title": "Hold or sell? (information only)",
@@ -493,7 +518,7 @@
       "RANGE_NOT_AVAILABLE": "No price range for {horizons} days ahead: too few past cases.",
       "STORAGE_ALL_UNKNOWN": "No lot has a known storage condition, so storage is not used in this plan.",
       "NOT_ALL_STOCK_ALLOCATED": "{scheduled_kg} of {participating_kg} kg is planned; the rest is left over.",
-      "SYNTHETIC_DEMO_DATA": "Demonstration data: fictional farmers, not real.",
+      "SYNTHETIC_DEMO_DATA": "Demonstration data: an example FPO.",
       "PRICE_SAME_ON_ALL_DATES": "The forecast is the same on every date, so dates are not chosen by price."
     },
     "assignments": "What to sell",
@@ -558,7 +583,16 @@
     "reservationStates": {
       "ACTIVE": "stock reserved",
       "RELEASED": "no reserved stock remains"
-    }
+    },
+    "answer": "Sell {q} quintals of {variety} at {stops} mandi-day stop(s). Expected ₹{net} for the farmers after transport.",
+    "nextApprove": "Next: check the plan below and approve it. Approving only reserves the stock; nothing is sold or sent.",
+    "nextSend": "Approved. Next: send each farmer their part on WhatsApp (below), then record the sales.",
+    "nextRejected": "This plan was rejected. Make a new plan when you are ready.",
+    "quintalShort": "qtl",
+    "fairTitle": "Fair share for every farmer",
+    "fairNote": "Each bar is the part of a farmer's stock in this plan. The planner raises the smallest share first: lowest {lowest}%, red mark = average {avg}%.",
+    "fairShare": "Share of stock",
+    "outlookDetails": "All forecast methods and ranges"
   },
   "review": {
     "title": "Review and decision",
@@ -663,11 +697,12 @@
       "NOTHING_TO_RELEASE": "Nothing is left reserved.",
       "NO_CHANGE": "Nothing changed compared with the current revision.",
       "PLAN_INVALID": "The edited plan is not valid."
-    }
+    },
+    "aManager": "an FPO manager"
   },
   "contacts": {
     "title": "Contacts and consent",
-    "intro": "Phone numbers and each farmer's permission to be messaged. Use fictional numbers only until the privacy controls and a legal review exist. Numbers are hidden unless your role may see them.",
+    "intro": "Each farmer's phone number and their permission to get WhatsApp messages. Numbers are hidden unless your role may see them.",
     "member": "Member",
     "language": "Message language",
     "phone": "Phone",
@@ -840,9 +875,9 @@
       "ALREADY_VOIDED": "This sale was already voided."
     },
     "outcomesTitle": "Plan price against realised price",
-    "outcomesNote": "This compares what the plan assumed with what was got. It does not test the forecast method. Fictional rows are not evidence.",
+    "outcomesNote": "This compares what the plan expected with what was really got. It does not test the forecast.",
     "real": "Real farmers",
-    "synthetic": "Fictional farmers",
+    "synthetic": "Example farmers",
     "pairs": "Lines compared",
     "meanError": "Average difference (₹ per quintal; actual minus plan)",
     "meanAbs": "Average size of the difference",
@@ -967,6 +1002,28 @@
     "treatment": {
       "SECONDARY": "{days} days: secondary, not part of the tested comparisons",
       "DESCRIPTIVE": "{days} days: descriptive only, too few pairs; no claims"
-    }
+    },
+    "answerNone": "We tested {methods} forecasting methods in {total} comparisons. None was clearly better than “tomorrow’s price ≈ today’s price”, so plans use the newest price.",
+    "answerBetter": "{n} of {total} comparisons found a method clearly better than the newest price; plans use it there.",
+    "answerWhy": "So the simplest guess is the safest one to use for now. The tests are below.",
+    "tMethods": "Methods tested",
+    "tTests": "Comparisons",
+    "tBetter": "Clearly better"
+  },
+  "map": {
+    "title": "Mandis of Punjab: price after transport",
+    "caption": "Simplified outline of Punjab; each dot is a mandi at its recorded location. Darker red = more money per quintal after transport. Grey = not enough recent prices.",
+    "best": "Best after transport",
+    "price": "Expected price",
+    "transport": "Transport",
+    "net": "You get",
+    "noValue": "not enough recent prices",
+    "tap": "Mandi",
+    "low": "less",
+    "high": "more",
+    "answer": "Best mandi after transport: {mandi}, {net} per quintal (expected price {price} − transport {transport}).",
+    "none": "No mandi has enough recent prices for a comparison.",
+    "variety": "Variety",
+    "located": "{n} of {m} mandis have a recorded location and are on the map; the list beside it includes all."
   }
 }

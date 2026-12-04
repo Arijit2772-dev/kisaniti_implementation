@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { PageHead } from "@/components/PageHead";
+import type { MapMandi } from "@/components/PunjabMap";
 import { PlansPanel, type PlanStateRow, type PlanSummary } from "@/components/PlansPanel";
 import { Protected } from "@/components/Protected";
 import { hasLocale } from "@/i18n/config";
@@ -14,13 +16,18 @@ export default async function PlansPage({ params }: { params: Promise<{ lang: st
     <Suspense fallback={<p className="muted loading">{d.common.loading}</p>}>
       <Protected lang={lang}>
         {async (p, dict) => {
-          const [initial, states] = await Promise.all([serverGet<PlanSummary[]>("/plans"), serverGet<PlanStateRow[]>("/plan-states")]);
+          const [initial, states, mandis] = await Promise.all([
+            serverGet<PlanSummary[]>("/plans"),
+            serverGet<PlanStateRow[]>("/plan-states"),
+            serverGet<MapMandi[]>("/mandis?limit=500"),
+          ]);
           return (
             <>
-              <h1>{dict.plans.title}</h1>
-              <p className="muted">{dict.plans.intro}</p>
+              <PageHead icon="plan" kicker={dict.shell.plans} title={dict.plans.title} intro={dict.plans.intro} />
               <PlansPanel
                 lang={lang}
+                mandis={mandis ?? []}
+                mapText={dict.map}
                 csrf={p.csrf_token}
                 canWrite={p.capabilities.includes("data.write")}
                 t={dict.plans}

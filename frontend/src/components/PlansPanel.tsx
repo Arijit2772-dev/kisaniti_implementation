@@ -1,12 +1,13 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { Icon } from "@/components/Icon";
+import { PunjabMap, type MapMandi, type MapText } from "@/components/PunjabMap";
+import { DEFAULT_TRANSPORT, mandiValues } from "@/lib/outlook";
 import { Flash, flashFrom, type FlashMessage } from "@/components/Flash";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { api, hardNavigate, problemText } from "@/lib/api-client";
 
 type Text = Record<string, string>;
-/** CHAT-62: an assumed usual transport cost, prefilled and editable; not a measured value. */
-export const DEFAULT_TRANSPORT = "35.00";
 
 export interface PlanSummary {
   id: string;
@@ -59,6 +60,8 @@ export function PlansPanel({
   errors,
   initial,
   states,
+  mandis,
+  mapText,
 }: {
   lang: string;
   csrf: string;
@@ -68,6 +71,8 @@ export function PlansPanel({
   errors: Text;
   initial: PlanSummary[];
   states: PlanStateRow[];
+  mandis?: MapMandi[];
+  mapText?: MapText;
 }) {
   const stateOf = new Map(states.map((x) => [x.plan_id, x]));
   const [variety, setVariety] = useState<string>(VARIETIES[0]);
@@ -154,10 +159,19 @@ export function PlansPanel({
           <tbody>
             {initial.map((p) => (
               <tr key={p.id}>
-                <td data-label={t.created}>{p.created_at}</td>
+                <td data-label={t.created}>{p.created_at.slice(0, 10)}</td>
                 <td data-label={t.variety}>{p.variety}</td>
                 <td data-label={t.status}>
-                  {statuses[stateOf.get(p.id)?.status ?? p.status] ?? p.status}
+                  {(() => {
+                    const st = stateOf.get(p.id)?.status ?? p.status;
+                    const tone = st === "APPROVED" ? "good" : st === "PROPOSED" ? "warn" : st === "REJECTED" || st === "NOT_PROPOSED" ? "bad" : "neutral";
+                    const mark = st === "APPROVED" ? "✓" : st === "PROPOSED" ? "●" : "✕";
+                    return (
+                      <span className={`chip ${tone}`}>
+                        {mark} {statuses[st] ?? st}
+                      </span>
+                    );
+                  })()}
                   {stateOf.get(p.id)?.reservation.state && stateOf.get(p.id)?.reservation.state !== "NONE" && (
                     <span className="muted"> · {(t.reservationStates as Text)[stateOf.get(p.id)?.reservation.state ?? ""]}</span>
                   )}
@@ -168,7 +182,9 @@ export function PlansPanel({
                 <td data-label={t.planned}>{p.allocated_kg}</td>
                 <td data-label={t.net}>{p.net_return_inr}</td>
                 <td>
-                  <a href={`/${lang}/plans/${p.id}`}>{t.open}</a>
+                  <a className="btn secondary" href={`/${lang}/plans/${p.id}`}>
+                    {t.open} <Icon name="arrow" size={16} />
+                  </a>
                 </td>
               </tr>
             ))}
@@ -179,10 +195,12 @@ export function PlansPanel({
 
       {canWrite && (
         <>
-          <h2>{t.new}</h2>
+          <h2>
+            <Icon name="plus" /> {t.new}
+          </h2>
           <form onSubmit={submit} className="form" noValidate>
             <label>
-              {t.variety}
+              1 · {t.variety}
               <select value={variety} onChange={(e) => setVariety(e.target.value)}>
                 {VARIETIES.map((v) => (
                   <option key={v} value={v}>
@@ -192,7 +210,7 @@ export function PlansPanel({
               </select>
             </label>
 
-            <h3>{t.outlook}</h3>
+            <h3>2 · {t.outlook}</h3>
             <p className="muted">
               {t.forecastLabel}. {t.notChecked}
             </p>
@@ -206,6 +224,21 @@ export function PlansPanel({
                   </p>
                 )}
                 <p className="muted">{fill(t.origin, { date: fc.origin_date })}</p>
+                {fc.methods[0] && (
+                  <div className="tiles">
+                    {fc.methods[0].horizons.map((h) => (
+                      <div className="tile" key={h.h}>
+                        <span className="label">
+                          <Icon name="clock" size={16} /> {fill(t.horizon, { h: String(h.h), date: h.target_date })}
+                        </span>
+                        <span className="value">₹{h.point_inr_per_quintal}</span>
+                        <span className="sub">{h.range80 ? `${t.range80}: ${range(h.range80, h.residual_pairs)}` : range(null, h.residual_pairs)}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <details>
+                  <summary>{t.outlookDetails}</summary>
                 {fc.methods.map((m) => (
                   <div className="table-wrap" key={m.method}>
                     <table>
@@ -231,10 +264,14 @@ export function PlansPanel({
                     </table>
                   </div>
                 ))}
+                </details>
 
                 <fieldset>
-                  <legend>{t.mandis}</legend>
+                  <legend>3 · {t.mandis}</legend>
                   <p className="muted">{t.mandiNote}</p>
+                  {mandis && mapText && (
+                    <PunjabMap mandis={mandis} values={mandiValues(fc, DEFAULT_TRANSPORT, picked).values} t={mapText} />
+                  )}
                   {fc.candidate_mandis.map((c) => (
                     <div key={c.mandi_id}>
                       <label className="check">
@@ -269,7 +306,7 @@ export function PlansPanel({
             )}
 
             <fieldset>
-              <legend>{t.horizons}</legend>
+              <legend>4 · {t.horizons}</legend>
               {[1, 7, 14].map((h) => (
                 <label className="check" key={h}>
                   <input
@@ -282,13 +319,13 @@ export function PlansPanel({
               ))}
             </fieldset>
             <label>
-              {t.increment}
+              5 · {t.increment}
               <input inputMode="decimal" autoComplete="off" value={increment} onChange={(e) => setIncrement(e.target.value)} />
               <span className="muted">{t.incrementHint}</span>
             </label>
             <Flash message={message} referenceLabel={errors.reference} />
             <button type="submit" className="btn" disabled={busy || fc === null || fc === "none" || horizons.length === 0}>
-              {busy ? t.making : t.submit}
+              {busy ? t.making : t.submit} <Icon name="arrow" size={18} />
             </button>
           </form>
         </>

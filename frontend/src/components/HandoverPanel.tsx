@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
+import { Icon } from "@/components/Icon";
 import { Flash, flashFrom, type FlashMessage } from "@/components/Flash";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { api, problemText, type ApiProblem } from "@/lib/api-client";
@@ -152,7 +153,9 @@ export function HandoverPanel({
 
   return (
     <section className="card" aria-labelledby="handover-title">
-      <h2 id="handover-title">{t.title}</h2>
+      <h2 id="handover-title">
+        <Icon name="whatsapp" size={26} /> {t.title}
+      </h2>
       <p className="muted">{t.intro}</p>
       <Flash message={message} referenceLabel={errors.reference} />
       {declined && <p className="muted">{t.declined}</p>}
@@ -160,7 +163,8 @@ export function HandoverPanel({
 
       {canLink && phase === "idle" && (
         <p>
-          <button type="button" className="btn" disabled={busy} onClick={() => void start()}>
+          <button type="button" className="btn wa" disabled={busy} onClick={() => void start()}>
+            <Icon name="whatsapp" size={20} />
             {busy ? t.preparing : kind === "CANCELLATION" ? t.sendCancel : t.send}
           </button>
         </p>
@@ -232,16 +236,23 @@ export function HandoverPanel({
                 <strong>{i.display_name}</strong>{" "}
                 <span className="muted">
                   · {i.language ? (langs[i.language] ?? i.language) : "—"} ·{" "}
-                  {i.status === "BLOCKED" ? "" : (t.states as Text)[i.state]}
+                  {i.status === "BLOCKED" ? "" : (
+                    <span className={`chip ${i.state === "MANAGER_REPORTED_SENT" ? "good" : i.state === "MANAGER_REPORTED_NOT_SENT" ? "warn" : "neutral"}`}>
+                      {i.state === "MANAGER_REPORTED_SENT" ? "✓ " : ""}
+                      {(t.states as Text)[i.state]}
+                    </span>
+                  )}
                 </span>
               </p>
               {i.status === "BLOCKED" && <ul className="issue">{i.issues.map((c) => <li key={c}>{issueText(c)}</li>)}</ul>}
               {i.status === "ISSUED" && i.link && (
                 <p>
-                  <a className="btn" href={i.link} target="_blank" rel="noopener noreferrer">
+                  <a className="btn wa" href={i.link} target="_blank" rel="noopener noreferrer">
+                    <Icon name="whatsapp" size={20} />
                     {t.open}
                   </a>{" "}
                   <button type="button" className="btn secondary" onClick={() => void mark(i, "SENT")}>
+                    <Icon name="check" size={18} />
                     {t.markSent}
                   </button>{" "}
                   {i.state === "MANAGER_REPORTED_NOT_SENT" ? null : (

@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { PageHead } from "@/components/PageHead";
 import { Protected } from "@/components/Protected";
 import { UsersPanel, type UserRow } from "@/components/UsersPanel";
 import { hasLocale } from "@/i18n/config";
@@ -18,8 +19,7 @@ export default async function UsersPage({ params }: { params: Promise<{ lang: st
           const initial = (await serverGet<UserRow[]>("/users")) ?? [];
           return (
             <>
-              <h1>{dict.users.title}</h1>
-              <p className="muted">{dict.users.intro}</p>
+              <PageHead icon="users" kicker={dict.shell.users} title={dict.users.title} intro={dict.users.intro} />
               <UsersPanel csrf={p.csrf_token} selfId={p.user_id} t={dict.users} errors={dict.errors} roles={dict.shell.roles} initialUsers={initial} />
             </>
           );

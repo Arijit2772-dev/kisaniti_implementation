@@ -1,6 +1,7 @@
 "use client";
 import { Fragment, useCallback, useRef, useState } from "react";
 import { HoldSellPanel, type HoldSellText } from "@/components/HoldSellPanel";
+import { Icon } from "@/components/Icon";
 import { Flash, flashFrom, type FlashMessage } from "@/components/Flash";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { api, problemText, type ApiProblem } from "@/lib/api-client";
@@ -51,6 +52,28 @@ interface StockEvent {
 const QTY = /^\d+\.\d{3}$/;
 const DELTA = /^-?\d+\.\d{3}$/;
 const newKey = () => crypto.randomUUID();
+
+/** "1234.567" → grams (exact), and grams → quintals for the summary tiles. */
+const g = (s: string) => {
+  const [k, f = "0"] = s.split(".");
+  return parseInt(k, 10) * 1000 + parseInt((f + "000").slice(0, 3), 10);
+};
+const q = (grams: number) => (grams / 100000).toLocaleString("en-IN", { maximumFractionDigits: 1 });
+
+/** One lot's stock as a bar: free (dark), reserved by an approved plan (amber), sold (green). */
+function StockBar({ l, label }: { l: LotRow; label: string }) {
+  const free = g(l.balance.available_kg);
+  const res = g(l.balance.reserved_kg);
+  const sold = g(l.balance.sold_kg);
+  const all = free + res + sold || 1;
+  return (
+    <div className="stack" role="img" aria-label={label}>
+      <span className="free" style={{ width: `${(free / all) * 100}%` }} />
+      <span className="reserved" style={{ width: `${(res / all) * 100}%` }} />
+      <span className="sold" style={{ width: `${(sold / all) * 100}%` }} />
+    </div>
+  );
+}
 
 export function LotsPanel({
   csrf,
@@ -203,14 +226,59 @@ export function LotsPanel({
   return (
     <>
       <Flash message={message} referenceLabel={errors.reference} />
+      {lots.length > 0 && (
+        <>
+          <div className="tiles">
+            <div className="tile">
+              <span className="label">
+                <Icon name="sack" size={16} /> {t.available}
+              </span>
+              <span className="value">
+                {q(lots.reduce((a, l) => a + g(l.balance.available_kg), 0))} <small>{t.quintal}</small>
+              </span>
+              <span className="sub">{t.tFreeSub}</span>
+            </div>
+            <div className="tile">
+              <span className="label">
+                <Icon name="lock" size={16} /> {t.reserved}
+              </span>
+              <span className="value">
+                {q(lots.reduce((a, l) => a + g(l.balance.reserved_kg), 0))} <small>{t.quintal}</small>
+              </span>
+              <span className="sub">{t.tReservedSub}</span>
+            </div>
+            <div className="tile">
+              <span className="label">
+                <Icon name="sale" size={16} /> {t.sold}
+              </span>
+              <span className="value">
+                {q(lots.reduce((a, l) => a + g(l.balance.sold_kg), 0))} <small>{t.quintal}</small>
+              </span>
+              <span className="sub">{t.tSoldSub}</span>
+            </div>
+          </div>
+          <p className="legend">
+            <span>
+              <i style={{ background: "var(--ink)" }} />
+              {t.available}
+            </span>
+            <span>
+              <i style={{ background: "var(--warn)" }} />
+              {t.reserved}
+            </span>
+            <span>
+              <i style={{ background: "var(--good)" }} />
+              {t.sold}
+            </span>
+          </p>
+        </>
+      )}
       <div className="table-wrap">
         <table>
           <thead>
             <tr>
               <th>{t.member}</th>
               <th>{t.commodity}</th>
-              <th>{t.registered}</th>
-              <th>{t.onHand}</th>
               <th>{t.reserved}</th>
               <th>{t.available}</th>
               <th>{t.sold}</th>
@@ -223,13 +291,14 @@ export function LotsPanel({
             {lots.map((l) => (
               <Fragment key={l.id}>
                 <tr>
-                  <td data-label={t.member}>{memberName(l.member_id)}</td>
+                  <td data-label={t.member}>
+                    <strong>{memberName(l.member_id)}</strong>
+                    <StockBar l={l} label={`${t.available} ${l.balance.available_kg} kg`} />
+                  </td>
                   <td data-label={t.commodity}>
                     {commodityName(l.commodity_id)}
                     {l.source_variety && <span className="muted"> · {l.source_variety}</span>}
                   </td>
-                  <td data-label={t.registered}>{l.registered_quantity_kg}</td>
-                  <td data-label={t.onHand}>{l.balance.on_hand_kg}</td>
                   <td data-label={t.reserved}>{l.balance.reserved_kg}</td>
                   <td data-label={t.available}>{l.balance.available_kg}</td>
                   <td data-label={t.sold}>{l.balance.sold_kg}</td>
@@ -282,7 +351,7 @@ export function LotsPanel({
                 </tr>
                 {open?.id === l.id && open.what === "adjust" && (
                   <tr>
-                    <td colSpan={10}>
+                    <td colSpan={8}>
                       <form className="form" noValidate onSubmit={(e) => void applyAdjust(l.id, e)}>
                         <label>
                           {t.delta}
@@ -308,7 +377,7 @@ export function LotsPanel({
                 )}
                 {open?.id === l.id && open.what === "history" && (
                   <tr>
-                    <td colSpan={10}>
+                    <td colSpan={8}>
                       <ul className="plain">
                         {events.map((ev) => (
                           <li key={ev.id}>

@@ -181,10 +181,10 @@ export function PlanReview({
         {state.decision && (
           <ul className="plain">
             <li>
-              {t.decidedBy}: <strong>{userNames[state.decision.decided_by] ?? state.decision.decided_by}</strong>
+              {t.decidedBy}: <strong>{userNames[state.decision.decided_by] ?? t.aManager}</strong>
             </li>
             <li>
-              {t.decidedAt}: {state.decision.decided_at} · {fill(t.revision, { n: String(state.decision.revision_no) })}
+              {t.decidedAt}: {state.decision.decided_at.slice(0, 16).replace("T", " ")} · {fill(t.revision, { n: String(state.decision.revision_no) })}
             </li>
             {state.decision.reason_code && (
               <li>
@@ -213,7 +213,7 @@ export function PlanReview({
         ))}
       </div>
       <p className="muted">
-        {(t.kinds as Text)[rev.kind]} · {rev.created_at} · {t.planned}: {rev.allocation_result.totals.scheduled_kg} · {t.net}: {rev.allocation_result.totals.expected_net_return_inr}
+        {(t.kinds as Text)[rev.kind]} · {rev.created_at.slice(0, 16).replace("T", " ")} · {t.planned}: {rev.allocation_result.totals.scheduled_kg} · {t.net}: {rev.allocation_result.totals.expected_net_return_inr}
         {rev.revision_no < current.revision_no && ` · ${t.superseded}`}
       </p>
       <div className="table-wrap">

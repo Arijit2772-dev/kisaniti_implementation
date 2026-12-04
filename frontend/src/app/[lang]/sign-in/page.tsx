@@ -18,22 +18,37 @@ export default async function SignInPage({ params }: { params: Promise<{ lang: s
   if (!hasLocale(lang)) notFound();
   const d = await getDictionary(lang);
   return (
-    <main>
+    <div className="signin">
       <Suspense fallback={null}>
         <AlreadySignedIn lang={lang} />
       </Suspense>
-      <LanguageSwitch lang={lang} label={d.lang.label} path="/sign-in" />
-      <h1>{d.app.name}</h1>
-      <p className="muted">{d.app.tagline}</p>
-      <p className="banner" role="note">
-        {d.signIn.demoNote}
-      </p>
-      <h2>{d.signIn.title}</h2>
-      <p className="muted">{d.signIn.intro}</p>
-      <SignInForm t={d.signIn} errors={d.errors} />
-      <Suspense fallback={null}>
-        <DemoLogin t={d.signIn} />
-      </Suspense>
-    </main>
+      <section className="signin-hero">
+        <span className="brand">
+          <span className="brand-mark" aria-hidden="true">
+            K
+          </span>
+          {d.app.name}
+        </span>
+        <div>
+          <p className="tagline">{d.app.taglineShort}</p>
+          {lang !== "pa" && (
+            <p className="tagline-pa" lang="pa">
+              ਕਿਸਾਨਾਂ ਲਈ ਨਿਰਪੱਖ ਵਿਕਰੀ ਯੋਜਨਾਵਾਂ
+            </p>
+          )}
+        </div>
+      </section>
+      <main className="signin-form">
+        <LanguageSwitch lang={lang} label={d.lang.label} path="/sign-in" />
+        <h1>{d.app.name}</h1>
+        <p className="muted">{d.app.tagline}</p>
+        <h2>{d.signIn.title}</h2>
+        <p className="muted">{d.signIn.intro}</p>
+        <SignInForm t={d.signIn} errors={d.errors} />
+        <Suspense fallback={null}>
+          <DemoLogin t={d.signIn} />
+        </Suspense>
+      </main>
+    </div>
   );
 }

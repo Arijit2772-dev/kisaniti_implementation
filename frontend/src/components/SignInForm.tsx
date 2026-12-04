@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api, hardNavigate, problemText } from "@/lib/api-client";
 import type { Principal } from "@/lib/session";
 
@@ -10,6 +10,17 @@ export function SignInForm({ t, errors }: { t: Text; errors: Text }) {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ text: string; ref: string } | null>(null);
+
+  // the public demo box can fill the form for the visitor (DemoFill)
+  useEffect(() => {
+    const fill = (e: Event) => {
+      const d = (e as CustomEvent<{ username: string; password: string }>).detail;
+      setUsername(d.username);
+      setPassword(d.password);
+    };
+    window.addEventListener("kn-demo-fill", fill);
+    return () => window.removeEventListener("kn-demo-fill", fill);
+  }, []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();

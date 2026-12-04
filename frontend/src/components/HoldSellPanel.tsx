@@ -2,7 +2,8 @@
 import { useState } from "react";
 import { api, problemText } from "@/lib/api-client";
 import type { LotRow, MemberRef } from "@/components/LotsPanel";
-import { DEFAULT_TRANSPORT } from "@/components/PlansPanel";
+import { Icon } from "@/components/Icon";
+import { DEFAULT_TRANSPORT } from "@/lib/outlook";
 
 type Text = Record<string, string>;
 export interface HoldSellText {
@@ -71,7 +72,9 @@ export function HoldSellPanel({ lots, members, t, errors }: { lots: LotRow[]; me
   if (!lots.length) return null;
   return (
     <section className="card" aria-labelledby="hold-sell">
-      <h2 id="hold-sell">{t.title}</h2>
+      <h2 id="hold-sell">
+        <Icon name="scale" /> {t.title}
+      </h2>
       <p className="muted">{t.intro}</p>
       <form className="form" onSubmit={ask}>
         <label>
@@ -99,7 +102,8 @@ export function HoldSellPanel({ lots, members, t, errors }: { lots: LotRow[]; me
       )}
       {advice && (
         <div role="status" aria-live="polite">
-          <p>
+          <p className={`answer${advice.recommendation === "SELL_NOW" ? "" : advice.recommendation === "UNAVAILABLE" ? " warn" : ""}`}>
+            <Icon name={advice.recommendation === "SELL_NOW" ? "sale" : advice.recommendation === "UNAVAILABLE" ? "info" : "scale"} size={26} />
             <strong data-testid="hold-sell-recommendation">{t.rec[advice.recommendation] ?? advice.recommendation}</strong>
           </p>
           <ul>

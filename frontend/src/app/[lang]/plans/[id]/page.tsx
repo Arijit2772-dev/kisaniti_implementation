@@ -7,6 +7,8 @@ import { Protected } from "@/components/Protected";
 import { hasLocale } from "@/i18n/config";
 import { format } from "@/i18n/dictionaries";
 import { serverGet } from "@/lib/session";
+import { Icon } from "@/components/Icon";
+import { PageHead } from "@/components/PageHead";
 
 type Params = Record<string, string>;
 interface Item {
@@ -138,28 +140,97 @@ async function PlanContent({ params }: { params: Promise<{ lang: string; id: str
               <p>
                 <a href={`/${lang}/plans`}>← {t.back}</a>
               </p>
-              <h1>
-                {t.title}: {plan.variety}
-              </h1>
-              <p className="muted">
-                {t.planId} {plan.id} · {plan.created_at}
-              </p>
-              <section className={proposed ? "card ready" : "card blocked"}>
-                <p>
-                  <strong>{(dict.review.statusNames as Params)[state.status] ?? state.status}</strong>
-                </p>
-                {!proposed && (
+              <PageHead icon="plan" kicker={`${t.planId} · ${plan.created_at.slice(0, 10)}`} title={`${t.planId}: ${plan.variety}`} />
+              {(() => {
+                const g = (x: string) => {
+                  const [k, f = "0"] = x.split(".");
+                  return parseInt(k, 10) * 1000 + parseInt((f + "000").slice(0, 3), 10);
+                };
+                const qn = (grams: number) => (grams / 100000).toLocaleString("en-IN", { maximumFractionDigits: 1 });
+                const stops = new Map<string, number>();
+                for (const a of res.assignments) {
+                  const k = `${a.mandi_id}|${a.date}`;
+                  stops.set(k, (stops.get(k) ?? 0) + g(a.quantity_kg));
+                }
+                const shares = res.farmers.map((f) => ({ id: f.farmer_id, pct: Math.round(Number(f.fulfilment.display) * 100) }));
+                const lowest = shares.length ? Math.min(...shares.map((x) => x.pct)) : 0;
+                const avg = shares.length ? Math.round(shares.reduce((a, x) => a + x.pct, 0) / shares.length) : 0;
+                const net = Number(res.totals.expected_net_return_inr).toLocaleString("en-IN", { maximumFractionDigits: 0 });
+                const next =
+                  state.status === "PROPOSED" ? t.nextApprove : state.status === "APPROVED" ? t.nextSend : state.status === "REJECTED" ? t.nextRejected : "";
+                const chip = state.status === "APPROVED" ? "good" : state.status === "PROPOSED" ? "warn" : "bad";
+                return (
                   <>
-                    <p>{t.notProposedTitle}:</p>
-                    <ul>
-                      {plan.not_proposed_reasons.map((r) => (
-                        <li key={r}>{(t.notProposedReasons as Params)[r] ?? r}</li>
-                      ))}
-                    </ul>
+                    <p>
+                      <span className={`chip ${chip}`}>
+                        {state.status === "APPROVED" ? "✓" : state.status === "PROPOSED" ? "●" : "✕"} {(dict.review.statusNames as Params)[state.status] ?? state.status}
+                      </span>
+                    </p>
+                    {proposed ? (
+                      <p className="answer" data-testid="plan-answer">
+                        <Icon name="plan" size={24} />
+                        <span>
+                          {format(t.answer, { q: qn(g(res.totals.scheduled_kg)), variety: plan.variety, stops: String(stops.size), net })}
+                          <small>{next}</small>
+                        </span>
+                      </p>
+                    ) : (
+                      <section className="card blocked">
+                        <p>{t.notProposedTitle}:</p>
+                        <ul>
+                          {plan.not_proposed_reasons.map((r) => (
+                            <li key={r}>{(t.notProposedReasons as Params)[r] ?? r}</li>
+                          ))}
+                        </ul>
+                      </section>
+                    )}
+                    {proposed && (
+                      <>
+                        <div className="tiles">
+                          {[...stops.entries()].map(([k, grams]) => {
+                            const [mandi, date] = k.split("|");
+                            return (
+                              <div className="tile" key={k}>
+                                <span className="label">
+                                  <Icon name="pin" size={16} /> {mandiNames[mandi] ?? mandi}
+                                </span>
+                                <span className="value">
+                                  {qn(grams)} <small>{t.quintalShort}</small>
+                                </span>
+                                <span className="sub">
+                                  <Icon name="clock" size={14} /> {date}
+                                </span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                        <h2>{t.fairTitle}</h2>
+                        <p className="muted">{format(t.fairNote, { lowest: String(lowest), avg: String(avg) })}</p>
+                        <div className="table-wrap">
+                          <table>
+                            <tbody>
+                              {shares.map((x) => (
+                                <tr key={x.id}>
+                                  <td data-label={t.farmers}>{memberName.get(x.id) ?? x.id}</td>
+                                  <td data-label={t.fairShare} style={{ width: "55%" }}>
+                                    <div className="meter" role="img" aria-label={`${x.pct}%`}>
+                                      <span style={{ width: `${x.pct}%` }} />
+                                      <i style={{ left: `${avg}%` }} />
+                                    </div>
+                                  </td>
+                                  <td data-label="%">
+                                    <strong>{x.pct}%</strong>
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </>
+                    )}
                   </>
-                )}
-                {state.status === "PROPOSED" && <p role="note">{t.notApproved}</p>}
-              </section>
+                );
+              })()}
 
               <PlanReview
                 csrf={p.csrf_token}

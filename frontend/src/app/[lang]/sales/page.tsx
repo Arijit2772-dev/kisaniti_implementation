@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { PageHead } from "@/components/PageHead";
 import { Protected } from "@/components/Protected";
 import { SalesPanel, type PlanLine, type Sale } from "@/components/SalesPanel";
 import { hasLocale } from "@/i18n/config";
@@ -66,8 +67,7 @@ export default async function SalesPage({ params }: { params: Promise<{ lang: st
           );
           return (
             <>
-              <h1>{t.title}</h1>
-              <p className="muted">{t.intro}</p>
+              <PageHead icon="sale" kicker={dict.shell.sales} title={t.title} intro={t.intro} />
               <SalesPanel
                 lang={lang}
                 csrf={p.csrf_token}

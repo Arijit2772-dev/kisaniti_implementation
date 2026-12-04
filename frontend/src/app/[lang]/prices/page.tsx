@@ -1,9 +1,12 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { Icon } from "@/components/Icon";
 import { PriceBrowser, type MandiRef } from "@/components/PriceBrowser";
+import { PunjabMap, type MapMandi } from "@/components/PunjabMap";
 import { Protected } from "@/components/Protected";
 import { hasLocale } from "@/i18n/config";
 import { format, getDictionary } from "@/i18n/dictionaries";
+import { DEFAULT_TRANSPORT, mandiValues, type OutlookSet } from "@/lib/outlook";
 import { serverGet } from "@/lib/session";
 
 interface Summary {
@@ -29,11 +32,17 @@ export default async function PricesPage({ params }: { params: Promise<{ lang: s
     <Suspense fallback={<p className="muted loading">{d.common.loading}</p>}>
       <Protected lang={lang}>
         {async (_p, dict) => {
-          const [summary, msp, mandis] = await Promise.all([
+          const [summary, msp, mandis, fc] = await Promise.all([
             serverGet<Summary>("/prices/summary"),
             serverGet<Msp[]>("/msp"),
-            serverGet<MandiRef[]>("/mandis?limit=500"),
+            serverGet<(MandiRef & MapMandi)[]>("/mandis?limit=500"),
+            serverGet<OutlookSet>("/forecasts?variety=1121"),
           ]);
+          const { values } = mandiValues(fc, DEFAULT_TRANSPORT);
+          const ranked = Object.entries(values).sort((a, b) => b[1].net - a[1].net);
+          const bestName = (mandis ?? []).find((m) => m.id === ranked[0]?.[0])?.name ?? "";
+          const rs = (n: number) => `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
+          const mt = dict.map;
           const t = dict.prices;
           const status: Record<string, string> = t.status;
           const grades: Record<string, string> = t.grades;
@@ -42,8 +51,32 @@ export default async function PricesPage({ params }: { params: Promise<{ lang: s
           const varieties = [...new Set((summary?.by_season_variety ?? []).map((g) => g.variety_label))];
           return (
             <>
-              <h1>{t.title}</h1>
-              <p className="muted">{t.intro}</p>
+              <div className="page-head">
+                <p className="kicker">
+                  <Icon name="rupee" size={16} /> Basmati 1121
+                </p>
+                <h1>{t.title}</h1>
+                <p className="muted">{t.intro}</p>
+              </div>
+              {ranked.length > 0 ? (
+                <p className="answer" data-testid="prices-answer">
+                  <Icon name="trend" size={24} />
+                  <span>
+                    {format(mt.answer, {
+                      mandi: bestName,
+                      net: rs(ranked[0][1].net),
+                      price: rs(ranked[0][1].price),
+                      transport: rs(ranked[0][1].transport),
+                    })}
+                  </span>
+                </p>
+              ) : (
+                <p className="answer warn">
+                  <Icon name="info" size={24} />
+                  <span>{mt.none}</span>
+                </p>
+              )}
+              {ranked.length > 0 && <PunjabMap mandis={mandis ?? []} values={values} t={mt} />}
               <h2>{t.datasetTitle}</h2>
               {ds === null ? (
                 <p className="muted">{t.noData}</p>

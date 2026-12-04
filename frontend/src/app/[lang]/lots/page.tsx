@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { PageHead } from "@/components/PageHead";
 import { LotsPanel, type CommodityRef, type DeviceRef, type LinkRow, type LocationRow, type LotRow, type MemberRef } from "@/components/LotsPanel";
 import { Protected } from "@/components/Protected";
 import { hasLocale } from "@/i18n/config";
@@ -24,8 +25,7 @@ export default async function LotsPage({ params }: { params: Promise<{ lang: str
           ]);
           return (
             <>
-              <h1>{dict.lots.title}</h1>
-              <p className="muted">{dict.lots.intro}</p>
+              <PageHead icon="sack" kicker={dict.shell.lots} title={dict.lots.title} intro={dict.lots.intro} />
               <LotsPanel
                 csrf={p.csrf_token}
                 canWrite={p.capabilities.includes("data.write")}

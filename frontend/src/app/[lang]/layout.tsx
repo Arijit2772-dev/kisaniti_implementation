@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LOCALES, hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
+import { Suspense } from "react";
+import { DemoStrip } from "@/components/DemoStrip";
 import "../globals.css";
 
 export function generateStaticParams() {
@@ -26,7 +28,19 @@ export default async function RootLayout({
   const commit = process.env.KN_BUILD_COMMIT || "unknown";
   return (
     <html lang={lang}>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Noto+Sans+Gurmukhi:wght@400;600;800&family=Noto+Sans+Devanagari:wght@400;600&display=swap"
+        />
+      </head>
       <body>
+        <Suspense fallback={null}>
+          <DemoStrip text={d.app.demoStrip} />
+        </Suspense>
         {children}
         <footer className="build muted" data-build-commit={commit}>
           {d.app.build.replace("{commit}", commit.slice(0, 7))}

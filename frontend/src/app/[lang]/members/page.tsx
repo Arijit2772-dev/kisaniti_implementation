@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { PageHead } from "@/components/PageHead";
 import { MembersPanel, type MemberRow } from "@/components/MembersPanel";
 import { Protected } from "@/components/Protected";
 import { hasLocale } from "@/i18n/config";
@@ -17,8 +18,7 @@ export default async function MembersPage({ params }: { params: Promise<{ lang: 
           const initial = (await serverGet<MemberRow[]>("/members")) ?? [];
           return (
             <>
-              <h1>{dict.members.title}</h1>
-              <p className="muted">{dict.members.intro}</p>
+              <PageHead icon="farmers" kicker={dict.shell.members} title={dict.members.title} intro={dict.members.intro} />
               <MembersPanel
                 csrf={p.csrf_token}
                 canWrite={p.capabilities.includes("data.write")}

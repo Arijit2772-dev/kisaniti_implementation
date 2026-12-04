@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { PageHead } from "@/components/PageHead";
 import { ContactsPanel, type ContactRow } from "@/components/ContactsPanel";
 import { Protected } from "@/components/Protected";
 import { hasLocale } from "@/i18n/config";
@@ -17,8 +18,7 @@ export default async function ContactsPage({ params }: { params: Promise<{ lang:
           const rows = (await serverGet<ContactRow[]>("/contacts")) ?? [];
           return (
             <>
-              <h1>{dict.contacts.title}</h1>
-              <p className="muted">{dict.contacts.intro}</p>
+              <PageHead icon="phone" kicker={dict.shell.contacts} title={dict.contacts.title} intro={dict.contacts.intro} />
               <ContactsPanel
                 csrf={p.csrf_token}
                 canWrite={p.capabilities.includes("data.write")}

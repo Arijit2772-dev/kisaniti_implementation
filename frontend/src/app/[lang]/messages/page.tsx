@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { PageHead } from "@/components/PageHead";
 import { Protected } from "@/components/Protected";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
@@ -42,8 +43,7 @@ export default async function MessagesPage({ params }: { params: Promise<{ lang:
           const langs: Record<string, string> = dict.members.langs;
           return (
             <>
-              <h1>{t.title}</h1>
-              <p className="muted">{t.intro}</p>
+              <PageHead icon="message" kicker={dict.shell.messages} title={t.title} intro={t.intro} />
               <h2>{t.queueTitle}</h2>
               {(queue ?? []).length === 0 ? (
                 <p className="muted">{t.queueEmpty}</p>

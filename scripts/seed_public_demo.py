@@ -31,14 +31,18 @@ from chain import Client  # the same signed-in HTTP client the one-command chain
 
 SERVER = os.environ.get("KN_SERVER", "kisaniti@172.128.33.73")
 KEY = os.environ.get("KN_SSH_KEY", str(Path.home() / ".ssh" / "kisaniti_azure"))
-MEMBERS = [  # fictional people; the village name is invented too
-    ("Gurpreet Singh (fictional)", "pa"),
-    ("Harjit Kaur (fictional)", "pa"),
-    ("Ramesh Kumar (fictional)", "hi"),
-    ("Simran Gill (fictional)", "en"),
+# Made-up people (common Punjabi names, no real person intended) in towns of Patiala district. The owner asked (CHAT-62)
+# that no page shows the word "fictional"; the FPO itself stays origin SYNTHETIC in the database and the site shows DEMO.
+MEMBERS = [
+    ("Gurpreet Singh", "pa", "Nabha"),
+    ("Harjit Kaur", "pa", "Sanaur"),
+    ("Ramesh Kumar", "hi", "Ghanaur"),
+    ("Simran Gill", "en", "Nabha"),
+    ("Baldev Singh", "pa", "Samana"),
+    ("Manpreet Kaur", "pa", "Sanaur"),
 ]
 LOTS = [(0, "1800.000", "1121"), (1, "1200.000", "1121"), (2, "650.000", "1121"), (3, "900.000", "1121"),
-        (0, "400.000", "Basmati 1509")]  # fmt: skip
+        (4, "1500.000", "1121"), (5, "750.000", "1121"), (0, "400.000", "Basmati 1509")]  # fmt: skip
 
 
 LOCAL = False  # --local: try it on this Mac's own stack (http://localhost:8000); the .env is not touched
@@ -110,8 +114,8 @@ def main() -> int:
     out = json.loads(
         remote(
             "cd kisaniti && docker compose exec -T backend python -m kisaniti_api.access.cli create-fpo "
-            f"--name {shlex.quote('KisanNiti public demo FPO (fictional)')} --admin-username demo.admin.{tag} "
-            "--admin-display-name 'Demo manager (fictional)' --synthetic"
+            f"--name {shlex.quote('KisanNiti Demo FPO, Nabha')} --admin-username demo.admin.{tag} "
+            "--admin-display-name 'Demo manager' --synthetic"
         )
     )
     admin = Client(a.api)
@@ -138,17 +142,17 @@ def main() -> int:
             "/members",
             {
                 "display_name": n,
-                "village": "Fictional village",
+                "village": v,
                 "preferred_language": lang,
             },
             expect=201,
         )
-        for n, lang in MEMBERS
+        for n, lang, v in MEMBERS
     ]
     loc = admin.call(
         "POST",
         "/locations",
-        {"name": "Demo collection centre (fictional)", "kind": "COLLECTION_CENTRE"},
+        {"name": "Nabha collection centre", "kind": "COLLECTION_CENTRE"},
         expect=201,
     )
     for i, kgs, variety in LOTS:
@@ -165,7 +169,7 @@ def main() -> int:
             key=f"demo-lot-{uuid.uuid4().hex}",
             expect=201,
         )
-    print(f"{len(members)} fictional members and {len(LOTS)} lots added")
+    print(f"{len(members)} demo members and {len(LOTS)} lots added")
 
     fc = admin.call("GET", "/forecasts?variety=1121")
     eligible = [m for m in fc["candidate_mandis"] if m["status"] == "ELIGIBLE"][:3]
@@ -237,7 +241,7 @@ def main() -> int:
         "cd kisaniti && docker compose up -d --wait backend frontend >/dev/null 2>&1"
     )
     print(
-        f"public demo ready: sign in at {a.api} as {a.username} / {a.password} (read-only, fictional data)"
+        f"public demo ready: sign in at {a.api} as {a.username} / {a.password} (read-only, demo data)"
     )
     return 0
 
