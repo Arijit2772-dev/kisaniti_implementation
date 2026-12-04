@@ -516,7 +516,7 @@
     "warningsTitle": "Check before acting",
     "warnings": {
       "PRICE_DATASET_UNCHECKED": "The price data has not been checked by a person yet.",
-      "PRICE_DATA_OLDER_THAN_TODAY": "The newest price is {days} days old (from {origin_date}); dates are counted from that day.",
+      "PRICE_DATA_OLDER_THAN_TODAY": "The newest price is {days} days old (from {origin_date}). Sale dates count from today, so each forecast looks {days} days further ahead.",
       "RANGE_NOT_AVAILABLE": "No price range for {horizons} days ahead: too few past cases.",
       "STORAGE_ALL_UNKNOWN": "No lot has a known storage condition, so storage is not used in this plan.",
       "NOT_ALL_STOCK_ALLOCATED": "{scheduled_kg} of {participating_kg} kg is planned; the rest is left over.",

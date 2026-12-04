@@ -30,6 +30,7 @@ from sqlalchemy.exc import DBAPIError
 from kisaniti_api.main import app
 from kisaniti_api.market import import_release as imp
 from kisaniti_api.plan import builder
+from tests.conftest import PLAN_TODAY
 from tests.test_access import Fpo, access_env, add_user, as_app, audit_events, clean_up_access_data, two
 from tests.test_devices import dev_id, register
 from tests.test_market import make_release, row
@@ -112,14 +113,19 @@ def import_rows(engine: Engine, tmp_path: Path, rows: list[dict[str, str]]) -> N
     imp.import_release(engine, make_release(tmp_path, obs=rows))
 
 
+ORIGIN = date(2025, 9, 10) + timedelta(days=59)  # newest index day of standard_rows()
+TODAY = PLAN_TODAY  # fixed in conftest: the newest price is 4 days old, as on 4 Dec 2026
+assert ORIGIN + timedelta(days=4) == TODAY
+
+
 @pytest.fixture()
-def market(engine: Engine, tmp_path: Path) -> dict[str, Any]:
+def market(engine: Engine, tmp_path: Path, fixed_today: date) -> dict[str, Any]:
     rows, bases = standard_rows()
     import_rows(engine, tmp_path, rows)
     with engine.connect() as c:
         ids = {r.name: r.id for r in c.execute(text("SELECT id, name FROM mandis"))}
         cmd = str(c.execute(text("SELECT id FROM commodities")).scalar_one())
-    return {"bases": bases, "mandi": ids, "commodity": cmd, "origin": date(2025, 9, 10) + timedelta(days=59)}
+    return {"bases": bases, "mandi": ids, "commodity": cmd, "origin": ORIGIN}
 
 
 def req(market: dict[str, Any], mandis: dict[str, str] | None = None, **over: Any) -> dict[str, Any]:
@@ -162,7 +168,8 @@ def test_forecast_set_is_exact_and_says_what_it_is(two: tuple[Fpo, Fpo], market:
     naive = next(m for m in fs["methods"] if m["method"] == "NAIVE")["horizons"]
     assert [h["h"] for h in naive] == [1, 7, 14]
     assert all(h["point_inr_per_quintal"] == f"{last}.00" for h in naive)  # naive repeats the last index value
-    assert [h["target_date"] for h in naive] == [(market["origin"] + timedelta(days=h)).isoformat() for h in (1, 7, 14)]
+    # counted from today, never a past day; the forecast looks 4 days further ahead to cover the stale gap
+    assert [h["target_date"] for h in naive] == [(TODAY + timedelta(days=h)).isoformat() for h in (1, 7, 14)]
     ma = next(m for m in fs["methods"] if m["method"] == "MOVING_AVERAGE_5")["horizons"]
     expect = Decimal(sum(market["bases"][-5:])) / 5
     assert Decimal(ma[0]["point_inr_per_quintal"]) == expect.quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN)
@@ -316,7 +323,7 @@ def test_a_plan_is_proposed_valid_exact_and_does_not_touch_stock(two: tuple[Fpo,
         assert Decimal(c["cost_inr_per_kg"]) == (Decimal("0.35") if c["mandi_id"] == market["mandi"][ALPHA] else 0)
     # Alpha nets 50 - 35 = +15 per quintal over Beta's -30: everything goes to Alpha, on the first date (tie-break)
     assert {x["mandi_id"] for x in res["assignments"]} == {market["mandi"][ALPHA]}
-    assert {x["date"] for x in res["assignments"]} == {(market["origin"] + timedelta(days=1)).isoformat()}
+    assert {x["date"] for x in res["assignments"]} == {(TODAY + timedelta(days=1)).isoformat()}
     assert Decimal(res["totals"]["expected_net_return_inr"]) == net_by_line(doc)
     assert doc["allocation_input_sha256"] == builder._sha(doc["allocation_input"])
     # a proposal reserves nothing
@@ -361,7 +368,7 @@ def test_codes_only_and_the_warnings_a_manager_needs(two: tuple[Fpo, Fpo], marke
         "OUTCOME",
     } <= ex
     age = next(w for w in doc["warnings"] if w["code"] == "PRICE_DATA_OLDER_THAN_TODAY")["params"]
-    assert int(age["days"]) == (datetime.now(ZoneInfo("Asia/Kolkata")).date() - market["origin"]).days
+    assert int(age["days"]) == (TODAY - market["origin"]).days == 4
     transport = {
         i["params"]["mandi_id"]: i["params"]["inr_per_quintal"]
         for i in doc["explanation"]

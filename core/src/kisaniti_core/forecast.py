@@ -179,9 +179,13 @@ class InsufficientHistory(Exception):
 
 
 def baseline_forecast(
-    points: Sequence[IndexPoint], horizons: Sequence[int] = HORIZONS
+    points: Sequence[IndexPoint], horizons: Sequence[int] = HORIZONS, today: date | None = None
 ) -> dict[str, list[HorizonForecast]]:
-    """Forecast every method at the given horizons from the newest index day. Raises InsufficientHistory."""
+    """Forecast every method at the given horizons from the newest index day. Raises InsufficientHistory.
+
+    Without ``today`` a horizon h targets origin + h (the research protocol). With ``today`` (SALE_DATES_FROM_TODAY_V1,
+    owner decision 4 Dec 2026) a horizon h targets today + h: when the newest price is g days old the forecast looks
+    g + h days ahead, its error pairs and ranges are taken at that lead, and ``h`` stays the requested horizon."""
     if not points:
         raise InsufficientHistory("no index days")
     pts = sorted(points, key=lambda p: p.day)
@@ -189,12 +193,14 @@ def baseline_forecast(
     history = _season_days(pts, origin)
     if len(history) < MIN_SEASON_DAYS:
         raise InsufficientHistory(f"{len(history)} index days in season {season_of(origin)}")
+    gap = 0 if today is None else max(0, (today - origin).days)
     out: dict[str, list[HorizonForecast]] = {}
     for name, f in METHODS.items():
         exact = f(history)
         rows = []
         for h in horizons:
-            errs = error_pairs(pts, name, h, until=origin)
+            lead = h + gap
+            errs = error_pairs(pts, name, lead, until=origin)
             ranges: dict[str, tuple[RatePerQuintal, RatePerQuintal] | None] = {}
             for label, cov in COVERAGES.items():
                 w = half_width(errs, cov)
@@ -203,7 +209,7 @@ def baseline_forecast(
             rows.append(
                 HorizonForecast(
                     h,
-                    origin + timedelta(days=h),
+                    origin + timedelta(days=lead),
                     round_paise(exact),
                     ranges["80"] if both else None,
                     ranges["95"] if both else None,

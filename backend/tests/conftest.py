@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import os
 from collections.abc import Iterator
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -54,3 +55,16 @@ def contract_validator(name: str) -> Draft202012Validator:
         reg = reg.with_resource(doc["$id"], Resource.from_contents(doc))
     schema: dict[str, Any] = json.loads((CONTRACTS / name).read_text())
     return Draft202012Validator(schema, registry=reg)
+
+
+# The newest index day of the plan tests' standard prices is 8 Nov 2025; "today" is fixed 4 days later, so the prices
+# are 4 days old as on 4 Dec 2026 and sale dates count from today (SALE_DATES_FROM_TODAY_V1).
+PLAN_TODAY = date(2025, 11, 12)
+
+
+@pytest.fixture()
+def fixed_today(monkeypatch: pytest.MonkeyPatch) -> date:
+    from kisaniti_api.plan import routes as plan_routes
+
+    monkeypatch.setattr(plan_routes, "_today", lambda: PLAN_TODAY)
+    return PLAN_TODAY

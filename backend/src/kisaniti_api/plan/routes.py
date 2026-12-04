@@ -10,7 +10,7 @@ import json
 import os
 import re
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Annotated, Any
 from zoneinfo import ZoneInfo
 
@@ -54,6 +54,11 @@ Write = Annotated[Principal, Depends(require("data.write"))]
 IdemKey = Annotated[str | None, Header(alias="Idempotency-Key", min_length=8, max_length=120)]
 TRANSPORT_RE = re.compile(r"^(0|[1-9][0-9]{0,5})\.[0-9]{2}$")
 IST = ZoneInfo("Asia/Kolkata")
+
+
+def _today() -> date:
+    """Today in India: sale dates count from it (SALE_DATES_FROM_TODAY_V1). One place, so tests can fix the day."""
+    return datetime.now(IST).date()
 
 
 class Strict(BaseModel):
@@ -122,7 +127,7 @@ class Loaded:
     mandi_names: dict[str, str]
 
 
-def _load(conn: Connection, variety: str) -> Loaded:
+def _load(conn: Connection, variety: str, today: date | None = None) -> Loaded:
     """The newest non-rejected price dataset, the index of one variety, the baseline forecasts and the mandi basis."""
     ds = conn.execute(
         text("SELECT * FROM dataset_versions WHERE validation_status <> 'REJECTED' ORDER BY imported_at DESC LIMIT 1")
@@ -149,7 +154,7 @@ def _load(conn: Connection, variety: str) -> Loaded:
     ]
     points = build_index(obs)
     try:
-        forecasts = baseline_forecast(points, HORIZONS)
+        forecasts = baseline_forecast(points, HORIZONS, today if today is not None else _today())
     except InsufficientHistory as e:
         raise _refuse("INSUFFICIENT_HISTORY", f"not enough index days to forecast: {e}") from e
     origin = max(p.day for p in points)
@@ -336,11 +341,12 @@ def create_plan(body: PlanBody, request: Request, p: Write, idempotency_key: Ide
         else hashlib.sha256(json.dumps(["POST /plans", req], sort_keys=True).encode()).hexdigest()
     )
     now = datetime.now(UTC)
+    today = _today()
     with tenant_scope(request, p) as conn:
         earlier = _stored(conn, p, idempotency_key, sha)
         if earlier is not None:
             return earlier
-        d = _load(conn, req["variety"])
+        d = _load(conn, req["variety"], today)
         known = {
             r.id
             for r in conn.execute(
@@ -368,7 +374,7 @@ def create_plan(body: PlanBody, request: Request, p: Write, idempotency_key: Ide
             commodity_id=d.commodity_id,
             created_by=p.user_id,
             created_at=now,
-            today_ist=datetime.now(IST).date(),
+            today_ist=today,
             mode=load_settings().mode.value,
             request=req,
             dataset=d.dataset,

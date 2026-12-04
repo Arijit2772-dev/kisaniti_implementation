@@ -284,3 +284,25 @@ def test_basis_of_an_even_number_of_days_is_rounded_half_even_at_the_end() -> No
     (b,) = mandi_basis(rows, pts, origin)
     assert b.basis is not None and b.days_used == 6
     assert b.basis.units == 4  # 35 milli = 3.5 paise -> half-even -> 4
+
+
+# ---- SALE_DATES_FROM_TODAY_V1 (owner decision 4 Dec 2026) ----
+def test_with_today_the_targets_are_today_plus_h_and_the_lead_covers_the_gap() -> None:
+    pts = random_index(3, seasons=4, days=90)
+    origin = max(p.day for p in pts)
+    today = origin + timedelta(days=4)
+    plain = baseline_forecast(pts, (1, 7, 14))
+    dated = baseline_forecast(pts, (1, 7, 14), today=today)
+    for name, rows in dated.items():
+        for r, p in zip(rows, plain[name], strict=True):
+            assert r.h == p.h
+            assert r.target_date == today + timedelta(days=r.h)  # never a past day
+            assert r.point == p.point  # the method looks only at the origin
+            assert r.residual_pairs == len(error_pairs(pts, name, r.h + 4, until=origin))
+
+
+def test_today_on_or_before_the_origin_changes_nothing() -> None:
+    pts = random_index(4, seasons=2, days=60)
+    origin = max(p.day for p in pts)
+    assert baseline_forecast(pts, today=origin) == baseline_forecast(pts)
+    assert baseline_forecast(pts, today=origin - timedelta(days=3)) == baseline_forecast(pts)

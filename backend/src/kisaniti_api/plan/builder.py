@@ -178,6 +178,7 @@ def build_plan_document(
         raise PlanRefusal("INCREMENT_INVALID", "the increment must be positive", "/increment_kg")
     origin_date = date.fromisoformat(forecast_set["origin_date"])
     point = {r.h: r.point for r in naive}
+    target = {r.h: r.target_date for r in naive}  # today + h (SALE_DATES_FROM_TODAY_V1), never a past day
 
     # ---- mandis ------------------------------------------------------------------------------------------------
     mandi_rows, eligible = [], []
@@ -232,7 +233,7 @@ def build_plan_document(
 
     # ---- the frozen optimiser input ------------------------------------------------------------------------------
     origin = "SYNTHETIC" if any(lot.member_origin == "SYNTHETIC" for lot in planned) else "REAL"
-    dates = [origin_date + timedelta(days=h) for h in horizons]
+    dates = [target[h] for h in horizons]
     choices = []
     for lot in sorted(planned, key=lambda x: x.lot_id):
         for m, b in eligible:

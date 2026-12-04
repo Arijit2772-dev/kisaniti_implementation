@@ -516,7 +516,7 @@
     "warningsTitle": "ਕੁਝ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਜਾਂਚੋ",
     "warnings": {
       "PRICE_DATASET_UNCHECKED": "ਭਾਅ ਦੇ ਡਾਟੇ ਨੂੰ ਹਾਲੇ ਕਿਸੇ ਵਿਅਕਤੀ ਨੇ ਜਾਂਚਿਆ ਨਹੀਂ।",
-      "PRICE_DATA_OLDER_THAN_TODAY": "ਸਭ ਤੋਂ ਨਵਾਂ ਭਾਅ {days} ਦਿਨ ਪੁਰਾਣਾ ਹੈ ({origin_date} ਦਾ); ਮਿਤੀਆਂ ਉਸ ਦਿਨ ਤੋਂ ਗਿਣੀਆਂ ਗਈਆਂ ਹਨ।",
+      "PRICE_DATA_OLDER_THAN_TODAY": "ਸਭ ਤੋਂ ਨਵਾਂ ਭਾਅ {days} ਦਿਨ ਪੁਰਾਣਾ ਹੈ ({origin_date} ਦਾ)। ਵੇਚਣ ਦੀਆਂ ਤਰੀਕਾਂ ਅੱਜ ਤੋਂ ਗਿਣੀਆਂ ਜਾਂਦੀਆਂ ਹਨ, ਇਸ ਲਈ ਹਰ ਅਨੁਮਾਨ {days} ਦਿਨ ਹੋਰ ਅੱਗੇ ਦੇਖਦਾ ਹੈ।",
       "RANGE_NOT_AVAILABLE": "{horizons} ਦਿਨ ਅੱਗੇ ਲਈ ਭਾਅ ਦਾ ਦਾਇਰਾ ਨਹੀਂ: ਪਿਛਲੇ ਮਾਮਲੇ ਬਹੁਤ ਘੱਟ।",
       "STORAGE_ALL_UNKNOWN": "ਕਿਸੇ ਵੀ ਲਾਟ ਦੀ ਭੰਡਾਰ ਹਾਲਤ ਪਤਾ ਨਹੀਂ, ਇਸ ਲਈ ਇਸ ਯੋਜਨਾ ਵਿੱਚ ਭੰਡਾਰ ਨਹੀਂ ਵਰਤਿਆ ਗਿਆ।",
       "NOT_ALL_STOCK_ALLOCATED": "{participating_kg} ਕਿਲੋ ਵਿੱਚੋਂ {scheduled_kg} ਕਿਲੋ ਦੀ ਯੋਜਨਾ ਹੈ; ਬਾਕੀ ਬਚਿਆ ਹੈ।",
