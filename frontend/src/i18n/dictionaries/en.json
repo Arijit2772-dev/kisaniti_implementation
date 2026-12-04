@@ -233,6 +233,49 @@
     "linkSensor": "Link",
     "sensorHint": "Link a sensor so the storage condition can be used in plans"
   },
+  "holdSell": {
+    "title": "Hold or sell? (information only)",
+    "intro": "Advice for one lot from the hold-or-sell rules. It is information for the manager, not a decision: it reserves, sells and sends nothing.",
+    "lot": "Lot",
+    "transport": "Transport cost, ₹ per quintal (one value for every mandi)",
+    "submit": "Get advice",
+    "working": "Working…",
+    "p0": "Best net price within 7 days: ₹{price} per quintal at {mandi} on {date} (forecast ₹{point} + this mandi's usual difference ₹{basis} − transport ₹{transport}).",
+    "storage": "Storage risk of this lot: {category}",
+    "horizon": "Forecast {h} days ahead: {status}",
+    "paramsUnset": "Storage loss, holding cost, interest, margin and range limit are not set yet, so this advice never says “hold”.",
+    "label": "Information only, not a decision and not a guarantee.",
+    "transportFormat": "Write the transport cost with two decimals, for example 35.00.",
+    "parametersRefused": "A forecast model has been promoted, but the holding parameters are not set, so no advice is given. Ask the operator.",
+    "rec": {
+      "UNAVAILABLE": "Not available",
+      "SELL_NOW": "Sell now",
+      "NO_RELIABLE_SIGNAL": "No reliable signal: no trustworthy forecast, sell when convenient"
+    },
+    "reasons": {
+      "VARIETY_NOT_FORECAST": "This lot's variety has no price forecast.",
+      "NO_PRICE_DATA": "No price data has been imported.",
+      "INSUFFICIENT_HISTORY": "Not enough recent prices to forecast.",
+      "NO_ELIGIBLE_MANDI": "No mandi has enough recent prices.",
+      "TRANSPORT_MISSING": "Enter the transport cost to get a price.",
+      "STORAGE_HIGH": "The storage risk is HIGH: holding is not advised, whatever the price.",
+      "NO_PROMOTED_MODEL": "No forecasting model beat the simple baseline in the tests (0 of 42 comparisons), so no forecast is trusted for weeks ahead."
+    },
+    "notes": {
+      "STORAGE_UNMONITORED": "Storage is not monitored for this lot (no fresh sensor reading)."
+    },
+    "storageCat": {
+      "LOW": "low",
+      "MEDIUM": "medium",
+      "HIGH": "high",
+      "UNKNOWN": "unknown"
+    },
+    "modelStatus": {
+      "PROMOTED": "model promoted",
+      "NOT_PROMOTED": "tested, no model promoted",
+      "UNAVAILABLE": "not tested"
+    }
+  },
   "prices": {
     "title": "Market prices",
     "intro": "Daily prices reported by the mandis (AGMARKNET), for Paddy(Basmati) in Punjab, and the official support prices. These are mandi-level prices, not the price a farmer received.",

@@ -117,3 +117,28 @@ test("placing a sensor saves once per click, says what was saved, and the form k
   await expect(again.getByLabel(t.devices.placement)).toHaveValue("AMBIENT");
   await expectNoSidewaysScroll(page);
 });
+
+test("hold-or-sell advice for a lot is information only and says why (holdsell/v1)", async ({ page }) => {
+  await firstSignIn(page, "hold");
+  const name = `Fictional Holder ${Date.now() % 100000}`;
+  await page.goto("/en/members");
+  await page.getByLabel(t.members.name).fill(name);
+  await page.getByRole("button", { name: t.members.submit }).click();
+  await expect(page.getByRole("cell", { name })).toBeVisible();
+  await page.goto("/en/lots");
+  await page.getByLabel(t.lots.member).selectOption({ label: name });
+  const commodity = page.getByLabel(t.lots.commodity);
+  await commodity.selectOption((await commodity.locator("option:not([value=''])").first().getAttribute("value"))!);
+  await page.getByLabel(t.lots.variety).fill("1121");
+  await page.getByLabel(t.lots.quantity).fill("700.000");
+  await page.getByRole("button", { name: t.lots.submit }).click();
+  await expect(page.getByRole("row").filter({ hasText: name })).toContainText("700.000");
+
+  const panel = page.locator("section.card").filter({ has: page.getByRole("heading", { name: t.holdSell.title }) });
+  await panel.getByLabel(t.holdSell.transport).fill("35.00");
+  await panel.getByRole("button", { name: t.holdSell.submit }).click();
+  await expect(panel.getByTestId("hold-sell-recommendation")).toHaveText(t.holdSell.rec.NO_RELIABLE_SIGNAL);
+  await expect(panel).toContainText(t.holdSell.label);
+  await expect(panel).toContainText(t.holdSell.notes.STORAGE_UNMONITORED);
+  await expectNoSidewaysScroll(page);
+});

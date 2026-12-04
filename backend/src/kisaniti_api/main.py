@@ -11,6 +11,7 @@ from .approval import routes as approval_routes
 from .config import load_settings
 from .devices import routes as device_routes
 from .handover import routes as handover_routes
+from .holdsell import routes as holdsell_routes
 from .market import routes as market_routes
 from .messaging import routes as messaging_routes
 from .messaging import webhook as whatsapp_webhook
@@ -33,6 +34,7 @@ messaging_routes.install(app)
 sales_routes.install(app)
 handover_routes.install(app)
 model_routes.install(app)
+holdsell_routes.install(app)
 whatsapp_webhook.install(app)
 
 
@@ -55,6 +57,7 @@ def meta() -> dict[str, object]:
             "sales/v1",
             "handover/v1",
             "models/v1",
+            "holdsell/v1",
         ],
         "mode": load_settings().mode.value,
     }

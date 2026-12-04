@@ -76,6 +76,7 @@ def test_meta(client: TestClient) -> None:
         "sales/v1",
         "handover/v1",
         "models/v1",
+        "holdsell/v1",
     ] and body["mode"] in {
         "RESEARCH",
         "DEMO",
