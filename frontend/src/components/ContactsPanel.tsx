@@ -1,4 +1,5 @@
 "use client";
+import { accountLabel } from "@/lib/account-label";
 import { useState } from "react";
 import { Flash, flashFrom, type FlashMessage } from "@/components/Flash";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -107,7 +108,7 @@ export function ContactsPanel({
             {rows.map((r) => (
               <tr key={r.member_id}>
                 <td data-label={t.member}>
-                  {r.display_name}
+                  {accountLabel(r.display_name)}
                   {!r.active && <span className="muted"> · {t.inactive}</span>}
                 </td>
                 <td data-label={t.language}>{langs[r.language] ?? r.language}</td>

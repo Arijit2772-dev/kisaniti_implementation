@@ -22,7 +22,8 @@ export interface Principal {
 const API_URL = process.env.KISANITI_API_URL ?? "http://localhost:8000";
 export const SESSION_COOKIE = "kn_session";
 
-export async function getPrincipal(): Promise<Principal | null> {
+/** Null means the user has no valid session; a failed API check is a separate outcome. */
+export async function getPrincipal(): Promise<Principal | null | "unavailable"> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return null;
   try {
@@ -32,10 +33,10 @@ export async function getPrincipal(): Promise<Principal | null> {
       signal: AbortSignal.timeout(4000),
     });
     if (res.status === 401) return null;
-    if (!res.ok) return null;
+    if (!res.ok) return "unavailable";
     return (await res.json()) as Principal;
   } catch {
-    return null;
+    return "unavailable";
   }
 }
 

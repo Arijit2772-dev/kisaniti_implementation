@@ -31,6 +31,7 @@
   },
   "common": {
     "loading": "Loading…",
+    "retry": "Try again",
     "cancel": "Cancel",
     "copy": "Copy",
     "copied": "Copied",
@@ -40,6 +41,7 @@
   "errors": {
     "reference": "Reference",
     "unauthenticated": "Please sign in again.",
+    "sessionUnavailable": "Your session could not be checked",
     "forbidden": "You do not have permission for this.",
     "notFound": "Not found.",
     "conflict": "This conflicts with existing data.",
@@ -126,7 +128,7 @@
     "tReserved": "{q} quintal reserved by plans",
     "tFarmers": "Farmers",
     "tLots": "{n} lots",
-    "tPrices": "Newest price",
+    "tPrices": "Newest reported price",
     "daysOld": "{n} days old",
     "noPrices": "No prices yet",
     "tSensors": "Sensors reporting",

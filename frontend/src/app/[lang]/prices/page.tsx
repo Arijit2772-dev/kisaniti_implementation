@@ -7,7 +7,7 @@ import { Protected } from "@/components/Protected";
 import { hasLocale } from "@/i18n/config";
 import { format, getDictionary } from "@/i18n/dictionaries";
 import { DEFAULT_TRANSPORT, mandiValues, type OutlookSet } from "@/lib/outlook";
-import { presentationPricesFor } from "@/lib/presentation-prices";
+import { presentationPricesForAccount } from "@/lib/presentation-prices";
 import { serverGet } from "@/lib/session";
 
 interface Summary {
@@ -50,8 +50,7 @@ export default async function PricesPage({ params }: { params: Promise<{ lang: s
           const crops: Record<string, string> = t.crops;
           const ds = summary?.dataset ?? null;
           const presentationPrices = ds?.name.startsWith("Presentation price series ") ?? false;
-          const presentationDays = p.role === "VIEWER" && p.fpo_name === "KisanNiti FPO, Nabha" && p.display_name === "Visitor"
-            ? presentationPricesFor(new Date()) : [];
+          const presentationDays = presentationPricesForAccount(p, new Date());
           const varieties = [...new Set((summary?.by_season_variety ?? []).map((g) => g.variety_label))];
           return (
             <>

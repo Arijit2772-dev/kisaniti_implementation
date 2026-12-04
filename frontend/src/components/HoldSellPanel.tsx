@@ -1,4 +1,5 @@
 "use client";
+import { accountLabel } from "@/lib/account-label";
 import { useState } from "react";
 import { api, problemText } from "@/lib/api-client";
 import type { LotRow, MemberRef } from "@/components/LotsPanel";
@@ -54,7 +55,7 @@ export function HoldSellPanel({ lots, members, t, errors }: { lots: LotRow[]; me
   const [busy, setBusy] = useState(false);
   const [advice, setAdvice] = useState<Advice | null>(null);
   const [problem, setProblem] = useState("");
-  const name = (id: string) => members.find((m) => m.id === id)?.display_name ?? id;
+  const name = (id: string) => accountLabel(members.find((m) => m.id === id)?.display_name ?? id);
 
   async function ask(e: React.FormEvent) {
     e.preventDefault();

@@ -1,3 +1,4 @@
+import { accountLabel } from "@/lib/account-label";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { HandoverPanel, type EarlierHandover } from "@/components/HandoverPanel";
@@ -104,7 +105,7 @@ async function PlanContent({ params }: { params: Promise<{ lang: string; id: str
           ]);
           if (!plan || !state || !revisions || !context) notFound();
           const t = dict.plans;
-          const memberName = new Map((members ?? []).map((m) => [m.id, m.display_name]));
+          const memberName = new Map((members ?? []).map((m) => [m.id, accountLabel(m.display_name)]));
           const mandiName = new Map(plan.mandis.map((m) => [m.mandi_id, m.name]));
           const lotById = new Map(plan.lots.map((l) => [l.lot_id, l]));
           const lotLabel = (lotId: string) => {
@@ -287,7 +288,7 @@ async function PlanContent({ params }: { params: Promise<{ lang: string; id: str
                   errors={dict.errors}
                   planId={plan.id}
                   reservation={state.reservation.state}
-                  memberNames={Object.fromEntries((members ?? []).map((m) => [m.id, m.display_name]))}
+                  memberNames={Object.fromEntries((members ?? []).map((m) => [m.id, accountLabel(m.display_name)]))}
                   initial={instructions ?? []}
                 />
               )}

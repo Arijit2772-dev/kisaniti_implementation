@@ -1,3 +1,4 @@
+import { accountLabel } from "@/lib/account-label";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { PageHead } from "@/components/PageHead";
@@ -36,7 +37,7 @@ export default async function SalesPage({ params }: { params: Promise<{ lang: st
             serverGet<PlanState[]>("/plan-states"),
             serverGet<Outcomes>("/forecast-outcomes"),
           ]);
-          const names = new Map((members ?? []).map((m) => [m.id, m.display_name]));
+          const names = new Map((members ?? []).map((m) => [m.id, accountLabel(m.display_name)]));
           const lotLabels = Object.fromEntries((lots ?? []).map((l) => [l.id, `${names.get(l.member_id) ?? l.member_id} · ${l.registered_quantity_kg} kg`]));
           const mandiName = new Map((mandis ?? []).map((m) => [m.id, m.name]));
           const approved = (states ?? []).filter((s) => s.status === "APPROVED").slice(0, 10);

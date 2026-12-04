@@ -1,0 +1,10 @@
+# Live owner walkthrough
+
+The owner requested practical data on the live FPO manager account for a walkthrough. In the existing owner FPO, three growers were registered, a collection centre was added, and three Basmati 1121 lots of 1,250 kg, 800 kg and 650 kg were registered. No contact numbers, consents, external messages or completed sales were added. The public visitor tenant was left alone.
+
+- **Live Home:** four farmers, four lots, 27 quintals available and five previously reserved. One proposal is waiting for approval and one existing plan is approved.
+- **Live proposal:** `pln_01M8ZHDDBG4ZTPAK2TBWXSQVZR`, using Mansa and Dirba. Its review and approval controls rendered. It was left unapproved to keep the presentation stock available. Its forecast starts from the October 19 Basmati 1121 index and carries the age warning. The overall latest reported observation is October 22, which the dashboard displayed as 43 days old.
+- **Live Hold or sell:** querying the new 1,250 kg lot with ₹35.00 transport returned “No reliable signal.” The Sales form was also available.
+- **Live device status:** `kn-node-001` was registered as a physical sensor. Home displayed zero of one sensors reporting, and the device page had no fresh reading within 15 minutes. Live hardware readings remain pending until the device reconnects.
+- **Frontend follow-up:** the owner account can open the separate two-day presentation table from the Dashboard or Prices after the next release. The reported-price date remains accurate and does not feed presentation prices into the planner. Existing account and farmer labels display without their old parenthetical qualifiers. The transient session-retry fix is documented in the [navigation report](2026-12-04_navigation_reliability.md).
+- **Deployment:** the added records and proposal are already live. Publishing the frontend follow-up is blocked in this session by restricted Git writes and SSH. Local account scope, date-window and display-name checks passed.

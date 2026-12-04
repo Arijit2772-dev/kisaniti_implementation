@@ -10,7 +10,7 @@ import { getPrincipal } from "@/lib/session";
 
 async function AlreadySignedIn({ lang }: { lang: Locale }) {
   const p = await getPrincipal();
-  if (p) redirect(p.must_change_password ? `/${lang}/change-password` : `/${lang}`);
+  if (p && p !== "unavailable") redirect(p.must_change_password ? `/${lang}/change-password` : `/${lang}`);
   return null;
 }
 

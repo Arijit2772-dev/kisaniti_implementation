@@ -1,5 +1,9 @@
 # Implementation status
 
+4 December 2026 live owner walkthrough: the owner FPO has three added growers and lots, 27 quintals available, one existing approved plan and one new proposal. See the [owner walkthrough report](docs/reports/2026-12-04_owner_walkthrough.md) for live checks and remaining release work.
+
+4 December 2026 navigation reliability: a transient authenticated Sales redirect was reproduced on production. The frontend now distinguishes an unavailable session check from an ended session. See the [navigation reliability report](docs/reports/2026-12-04_navigation_reliability.md).
+
 4 December 2026 public walkthrough: the read-only viewer’s Prices page has a presentation-only table for 4–5 December IST. See the [presentation setup report](docs/reports/2026-12-04_presentation_setup.md) for scope and release status.
 
 4 December 2026 presentation data: two dated price fixtures passed release, forecast and plan checks. A loopback-only presentation setup is ready to run on a Docker-enabled shell. See the [presentation setup report](docs/reports/2026-12-04_presentation_setup.md).

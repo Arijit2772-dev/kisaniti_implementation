@@ -1,4 +1,5 @@
 "use client";
+import { accountLabel } from "@/lib/account-label";
 import { Fragment, useCallback, useRef, useState } from "react";
 import { HoldSellPanel, type HoldSellText } from "@/components/HoldSellPanel";
 import { Icon } from "@/components/Icon";
@@ -116,7 +117,7 @@ export function LotsPanel({
   const lotKey = useRef(newKey());
   const adjKey = useRef(newKey());
 
-  const memberName = (id: string) => members.find((m) => m.id === id)?.display_name ?? id;
+  const memberName = (id: string) => accountLabel(members.find((m) => m.id === id)?.display_name ?? id);
   const commodityName = (id: string) => commodities.find((c) => c.id === id)?.source_name ?? id;
   const locationName = (id: string | null) => (id ? (locations.find((l) => l.id === id)?.name ?? id) : t.noLocation);
   const kinds2: Text = t.kinds2;
@@ -410,7 +411,7 @@ export function LotsPanel({
                   <option value="" />
                   {activeMembers.map((m) => (
                     <option key={m.id} value={m.id}>
-                      {m.display_name}
+                      {accountLabel(m.display_name)}
                     </option>
                   ))}
                 </select>

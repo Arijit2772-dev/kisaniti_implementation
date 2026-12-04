@@ -1,4 +1,5 @@
 "use client";
+import { accountLabel } from "@/lib/account-label";
 import { useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { Flash, flashFrom, type FlashMessage } from "@/components/Flash";
@@ -185,7 +186,7 @@ export function HandoverPanel({
           <ul className="plain">
             {preview.ready.map((x) => (
               <li key={x.instruction_id}>
-                {x.display_name} <span className="muted">· {langs[x.language] ?? x.language}</span>
+                {accountLabel(x.display_name)} <span className="muted">· {langs[x.language] ?? x.language}</span>
               </li>
             ))}
           </ul>
@@ -198,7 +199,7 @@ export function HandoverPanel({
               <ul className="issue">
                 {preview.blocked.map((x) => (
                   <li key={x.instruction_id}>
-                    {x.display_name}: {x.issues.map(issueText).join(" ")}
+                    {accountLabel(x.display_name)}: {x.issues.map(issueText).join(" ")}
                   </li>
                 ))}
               </ul>
@@ -233,7 +234,7 @@ export function HandoverPanel({
           {handover.items.map((i) => (
             <div className="card" key={i.instruction_id}>
               <p>
-                <strong>{i.display_name}</strong>{" "}
+                <strong>{accountLabel(i.display_name)}</strong>{" "}
                 <span className="muted">
                   · {i.language ? (langs[i.language] ?? i.language) : "—"} ·{" "}
                   {i.status === "BLOCKED" ? "" : (

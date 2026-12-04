@@ -1,4 +1,5 @@
 "use client";
+import { accountLabel } from "@/lib/account-label";
 import { useCallback, useState } from "react";
 import { Flash, flashFrom, type FlashMessage } from "@/components/Flash";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -83,7 +84,7 @@ export function MembersPanel({
           <tbody>
             {rows.map((m) => (
               <tr key={m.id}>
-                <td data-label={t.name}>{m.display_name}</td>
+                <td data-label={t.name}>{accountLabel(m.display_name)}</td>
                 <td data-label={t.village}>{m.village ?? "—"}</td>
                 <td data-label={t.language}>{langs[m.preferred_language] ?? m.preferred_language}</td>
                 <td data-label={t.status}>{m.active ? t.active : t.inactive}</td>

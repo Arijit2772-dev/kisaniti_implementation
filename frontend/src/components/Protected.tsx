@@ -17,9 +17,20 @@ export async function Protected({
   children: (p: Principal, d: Dictionary) => ReactNode | Promise<ReactNode>;
 }) {
   const p = await getPrincipal();
-  if (!p) redirect(`/${lang}/sign-in`);
-  if (p.must_change_password && !allowPendingPassword) redirect(`/${lang}/change-password`);
+  if (p === null) redirect(`/${lang}/sign-in`);
   const d = await getDictionary(lang);
+  if (p === "unavailable") {
+    return (
+      <main>
+        <h1>{d.errors.sessionUnavailable}</h1>
+        <p role="alert">{d.errors.network}</p>
+        <form method="get">
+          <button className="btn" type="submit">{d.common.retry}</button>
+        </form>
+      </main>
+    );
+  }
+  if (p.must_change_password && !allowPendingPassword) redirect(`/${lang}/change-password`);
   const displayedPrincipal = {
     ...p,
     display_name: accountLabel(p.display_name),

@@ -1,3 +1,4 @@
+import { accountLabel } from "@/lib/account-label";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { PageHead } from "@/components/PageHead";
@@ -35,7 +36,7 @@ export default async function MessagesPage({ params }: { params: Promise<{ lang:
             serverGet<{ id: string; display_name: string }[]>("/members"),
           ]);
           const t = dict.messages;
-          const names = new Map((members ?? []).map((m) => [m.id, m.display_name]));
+          const names = new Map((members ?? []).map((m) => [m.id, accountLabel(m.display_name)]));
           const issues: Record<string, string> = t.issues;
           const delivery: Record<string, string> = t.delivery;
           const kinds: Record<string, string> = t.kinds;
