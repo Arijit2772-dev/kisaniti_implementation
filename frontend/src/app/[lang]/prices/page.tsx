@@ -86,7 +86,6 @@ export default async function PricesPage({ params }: { params: Promise<{ lang: s
                       </tbody>
                     </table>
                   </div>
-                  <p className="muted">{t.presentationNote}</p>
                 </section>
               )}
               {ranked.length > 0 ? (
