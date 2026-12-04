@@ -133,6 +133,7 @@ async function PlanContent({ params }: { params: Promise<{ lang: string; id: str
           const userNames: Params = Object.fromEntries([[p.user_id, p.display_name], ...(users ?? []).map((u) => [u.id, u.display_name])]);
           const planWarningTexts: Params = {};
           for (const w of plan.warnings) planWarningTexts[w.code] ??= format(warnTexts[w.code] ?? w.code, resolve(w.params));
+          const shownWarnings = plan.warnings.filter((w) => w.code !== "SYNTHETIC_DEMO_DATA");
           const left = (Number(res.totals.participating_kg) - Number(res.totals.scheduled_kg)).toFixed(3);
           const proposed = state.status === "PROPOSED" || state.status === "APPROVED";
           return (
@@ -250,11 +251,12 @@ async function PlanContent({ params }: { params: Promise<{ lang: string; id: str
                 categories={categories}
               />
 
-              {plan.warnings.length > 0 && (
+              {/* the sample-data warning stays in the stored plan; the owner explains it in person */}
+              {shownWarnings.length > 0 && (
                 <>
                   <h2>{t.warningsTitle}</h2>
                   <ul>
-                    {plan.warnings.map((w, i) => (
+                    {shownWarnings.map((w, i) => (
                       <li key={`${w.code}-${i}`}>{format(warnTexts[w.code] ?? w.code, resolve(w.params))}</li>
                     ))}
                   </ul>
