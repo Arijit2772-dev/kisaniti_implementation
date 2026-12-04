@@ -7,6 +7,7 @@ import { Protected } from "@/components/Protected";
 import { hasLocale } from "@/i18n/config";
 import { format, getDictionary } from "@/i18n/dictionaries";
 import { DEFAULT_TRANSPORT, mandiValues, type OutlookSet } from "@/lib/outlook";
+import { presentationPricesFor } from "@/lib/presentation-prices";
 import { serverGet } from "@/lib/session";
 
 interface Summary {
@@ -31,7 +32,7 @@ export default async function PricesPage({ params }: { params: Promise<{ lang: s
   return (
     <Suspense fallback={<p className="muted loading">{d.common.loading}</p>}>
       <Protected lang={lang}>
-        {async (_p, dict) => {
+        {async (p, dict) => {
           const [summary, msp, mandis, fc] = await Promise.all([
             serverGet<Summary>("/prices/summary"),
             serverGet<Msp[]>("/msp"),
@@ -49,6 +50,8 @@ export default async function PricesPage({ params }: { params: Promise<{ lang: s
           const crops: Record<string, string> = t.crops;
           const ds = summary?.dataset ?? null;
           const presentationPrices = ds?.name.startsWith("Presentation price series ") ?? false;
+          const presentationDays = p.role === "VIEWER" && p.fpo_name === "KisanNiti FPO, Nabha" && p.display_name === "Visitor"
+            ? presentationPricesFor(new Date()) : [];
           const varieties = [...new Set((summary?.by_season_variety ?? []).map((g) => g.variety_label))];
           return (
             <>
@@ -59,6 +62,33 @@ export default async function PricesPage({ params }: { params: Promise<{ lang: s
                 <h1>{t.title}</h1>
                 <p className="muted">{presentationPrices ? t.presentationIntro : t.intro}</p>
               </div>
+              {presentationDays.length > 0 && (
+                <section className="card" aria-labelledby="presentation-price-title">
+                  <h2 id="presentation-price-title">{t.presentationTitle}</h2>
+                  <p className="muted">{t.presentationIntro} {t.perQuintal}</p>
+                  <div className="table-wrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th scope="col">{t.mandi}</th>
+                          {presentationDays.map(({ date }) => <th key={date} scope="col">{date}</th>)}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {t.presentationMandis.map((mandi, index) => (
+                          <tr key={mandi}>
+                            <td data-label={t.mandi}>{mandi}</td>
+                            {presentationDays.map(({ date, prices }) => (
+                              <td key={date} data-label={date}>₹{prices[index]}</td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <p className="muted">{t.presentationNote}</p>
+                </section>
+              )}
               {ranked.length > 0 ? (
                 <p className="answer" data-testid="prices-answer">
                   <Icon name="trend" size={24} />

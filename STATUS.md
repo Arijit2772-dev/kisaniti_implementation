@@ -1,5 +1,7 @@
 # Implementation status
 
+4 December 2026 public walkthrough: the read-only viewer’s Prices page has a presentation-only table for 4–5 December IST. See the [presentation setup report](docs/reports/2026-12-04_presentation_setup.md) for scope and release status.
+
 4 December 2026 presentation data: two dated price fixtures passed release, forecast and plan checks. A loopback-only presentation setup is ready to run on a Docker-enabled shell. See the [presentation setup report](docs/reports/2026-12-04_presentation_setup.md).
 
 4 December 2026 interface wording: English and Punjabi use a read-only visitor sign-in and plain example-data labels. See the [interface wording report](docs/reports/2026-12-04_CHAT-60-62_interface_wording.md).

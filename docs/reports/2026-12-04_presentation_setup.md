@@ -1,5 +1,11 @@
 # Local presentation setup
 
+## Public viewer follow-up
+
+The owner's later request adds a **Presentation prices** table to the configured walkthrough FPO's viewer page on the existing app. It shows prices for the current and preceding day on 4 and 5 December in India and then expires. The display uses values from the verified price series for Patiala, Ludhiana and Bathinda. The entries are separate from the shared market API, the database, and planning and forecasting inputs. The rest of this report describes the separate local manager walkthrough.
+
+**Verification:** the IST rollover, date window and expiry checks passed. Publication is pending because the managed shell denies Git writes and SSH.
+
 The owner requested a presentation dataset with prices for the current day and previous day. The loader uses a separate Compose project and a `kisaniti_presentation` database. Only `127.0.0.1:3300` and `127.0.0.1:8800` are published, and the database port is private. The public site, original market prices and existing seed were untouched.
 
 ## Start the walkthrough
