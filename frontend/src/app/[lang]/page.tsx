@@ -5,7 +5,6 @@ import { Protected } from "@/components/Protected";
 import { hasLocale } from "@/i18n/config";
 import { format, getDictionary } from "@/i18n/dictionaries";
 import { DEFAULT_TRANSPORT, mandiValues, type OutlookSet } from "@/lib/outlook";
-import { presentationPricesForAccount } from "@/lib/presentation-prices";
 import { serverGet } from "@/lib/session";
 
 interface LotLite {
@@ -58,7 +57,6 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           const freeG = (lots ?? []).reduce((a, l) => a + grams(l.balance.available_kg), 0);
           const resG = (lots ?? []).reduce((a, l) => a + grams(l.balance.reserved_kg), 0);
           const age = summary?.days_since_newest ?? null;
-          const presentationDays = presentationPricesForAccount(p, new Date());
           const active = (devices ?? []).filter((x) => x.active);
           const live = reportingNow(active);
           const { values } = mandiValues(fc, DEFAULT_TRANSPORT);
@@ -145,13 +143,6 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
                         )}
                       </span>
                     </a>
-                    {presentationDays.length > 0 && (
-                      <a className="tile" href={`/${lang}/prices#presentation-price-title`}>
-                        <span className="label"><Icon name="rupee" size={16} /> {dict.prices.presentationTitle}</span>
-                        <span className="value">{presentationDays[0].date}</span>
-                        <span className="sub">{presentationDays.map(({ date }) => date).reverse().join(" – ")}</span>
-                      </a>
-                    )}
                     <a className="tile" href={`/${lang}/devices`}>
                       <span className="label">
                         <Icon name="sensor" size={16} /> {h.tSensors}
