@@ -59,7 +59,9 @@
 #define KN_WIFI_CHANNEL 0
 #define KN_MQTT_TLS 1
 #define KN_SOURCE_ORIGIN "DEVICE"
+#ifndef KN_SAMPLE_INTERVAL_S          // a recording build may pass -DKN_SAMPLE_INTERVAL_S=30
 #define KN_SAMPLE_INTERVAL_S 300     // 5 minutes (HARDWARE_CURRENT)
+#endif
 #ifndef KN_APP_ACK
 #define KN_APP_ACK 1
 #endif
